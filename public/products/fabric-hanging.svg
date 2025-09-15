@@ -1,0 +1,119 @@
+<svg width="600" height="450" viewBox="0 0 600 450" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="600" height="450" fill="#F8F9FA"/>
+  
+  <!-- Clothesline/Display rod -->
+  <line x1="50" y1="80" x2="550" y2="80" stroke="#8B4513" stroke-width="3"/>
+  
+  <!-- Dark teal fabric (leftmost) -->
+  <g transform="translate(60, 80)">
+    <rect width="80" height="120" fill="#2D5A5A" rx="4"/>
+    <rect x="5" y="5" width="70" height="110" fill="#1E3A3A" rx="2"/>
+    <!-- Fabric texture lines -->
+    <line x1="10" y1="20" x2="70" y2="20" stroke="#3D6A6A" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="35" x2="70" y2="35" stroke="#3D6A6A" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="50" x2="70" y2="50" stroke="#3D6A6A" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="65" x2="70" y2="65" stroke="#3D6A6A" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="80" x2="70" y2="80" stroke="#3D6A6A" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="95" x2="70" y2="95" stroke="#3D6A6A" stroke-width="1" opacity="0.6"/>
+  </g>
+  
+  <!-- Red fabric -->
+  <g transform="translate(160, 80)">
+    <rect width="80" height="120" fill="#B22222" rx="4"/>
+    <rect x="5" y="5" width="70" height="110" fill="#8B0000" rx="2"/>
+    <!-- Fabric texture lines -->
+    <line x1="10" y1="20" x2="70" y2="20" stroke="#C22D2D" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="35" x2="70" y2="35" stroke="#C22D2D" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="50" x2="70" y2="50" stroke="#C22D2D" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="65" x2="70" y2="65" stroke="#C22D2D" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="80" x2="70" y2="80" stroke="#C22D2D" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="95" x2="70" y2="95" stroke="#C22D2D" stroke-width="1" opacity="0.6"/>
+  </g>
+  
+  <!-- Orange fabric -->
+  <g transform="translate(260, 80)">
+    <rect width="80" height="120" fill="#FF8C00" rx="4"/>
+    <rect x="5" y="5" width="70" height="110" fill="#FF7F00" rx="2"/>
+    <!-- Fabric texture lines -->
+    <line x1="10" y1="20" x2="70" y2="20" stroke="#FF9F33" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="35" x2="70" y2="35" stroke="#FF9F33" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="50" x2="70" y2="50" stroke="#FF9F33" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="65" x2="70" y2="65" stroke="#FF9F33" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="80" x2="70" y2="80" stroke="#FF9F33" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="95" x2="70" y2="95" stroke="#FF9F33" stroke-width="1" opacity="0.6"/>
+  </g>
+  
+  <!-- Dark red fabric -->
+  <g transform="translate(360, 80)">
+    <rect width="80" height="120" fill="#8B0000" rx="4"/>
+    <rect x="5" y="5" width="70" height="110" fill="#660000" rx="2"/>
+    <!-- Fabric texture lines -->
+    <line x1="10" y1="20" x2="70" y2="20" stroke="#A00000" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="35" x2="70" y2="35" stroke="#A00000" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="50" x2="70" y2="50" stroke="#A00000" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="65" x2="70" y2="65" stroke="#A00000" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="80" x2="70" y2="80" stroke="#A00000" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="95" x2="70" y2="95" stroke="#A00000" stroke-width="1" opacity="0.6"/>
+  </g>
+  
+  <!-- Cream/Beige fabric (rightmost) -->
+  <g transform="translate(460, 80)">
+    <rect width="80" height="120" fill="#F5F5DC" rx="4"/>
+    <rect x="5" y="5" width="70" height="110" fill="#E5E5CC" rx="2"/>
+    <!-- Fabric texture lines -->
+    <line x1="10" y1="20" x2="70" y2="20" stroke="#DDDDCC" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="35" x2="70" y2="35" stroke="#DDDDCC" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="50" x2="70" y2="50" stroke="#DDDDCC" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="65" x2="70" y2="65" stroke="#DDDDCC" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="80" x2="70" y2="80" stroke="#DDDDCC" stroke-width="1" opacity="0.6"/>
+    <line x1="10" y1="95" x2="70" y2="95" stroke="#DDDDCC" stroke-width="1" opacity="0.6"/>
+  </g>
+  
+  <!-- Fabric folds and draping effects -->
+  <!-- Teal fabric fold -->
+  <path d="M140 200 Q160 180 180 200 Q160 220 140 200" fill="#2D5A5A" opacity="0.3"/>
+  
+  <!-- Red fabric fold -->
+  <path d="M240 200 Q260 180 280 200 Q260 220 240 200" fill="#B22222" opacity="0.3"/>
+  
+  <!-- Orange fabric fold -->
+  <path d="M340 200 Q360 180 380 200 Q360 220 340 200" fill="#FF8C00" opacity="0.3"/>
+  
+  <!-- Dark red fabric fold -->
+  <path d="M440 200 Q460 180 480 200 Q460 220 440 200" fill="#8B0000" opacity="0.3"/>
+  
+  <!-- Cream fabric fold -->
+  <path d="M540 200 Q560 180 580 200 Q560 220 540 200" fill="#F5F5DC" opacity="0.3"/>
+  
+  <!-- Additional hanging details -->
+  <!-- Clips or hangers -->
+  <circle cx="100" cy="80" r="3" fill="#666"/>
+  <circle cx="200" cy="80" r="3" fill="#666"/>
+  <circle cx="300" cy="80" r="3" fill="#666"/>
+  <circle cx="400" cy="80" r="3" fill="#666"/>
+  <circle cx="500" cy="80" r="3" fill="#666"/>
+  
+  <!-- Shadow effects -->
+  <defs>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#000000" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+  
+  <!-- Apply shadow to fabrics -->
+  <g filter="url(#shadow)">
+    <rect x="60" y="80" width="80" height="120" fill="#2D5A5A" rx="4"/>
+    <rect x="160" y="80" width="80" height="120" fill="#B22222" rx="4"/>
+    <rect x="260" y="80" width="80" height="120" fill="#FF8C00" rx="4"/>
+    <rect x="360" y="80" width="80" height="120" fill="#8B0000" rx="4"/>
+    <rect x="460" y="80" width="80" height="120" fill="#F5F5DC" rx="4"/>
+  </g>
+</svg>
+
+
+
+
+
+
+
