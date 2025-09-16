@@ -42,9 +42,6 @@ export {
   LoadingSpinner,
   LoadingDots,
   LoadingSkeleton,
-  ProductSkeleton,
-  CardSkeleton,
-  ListSkeleton,
   LoadingOverlay,
   LoadingButton,
   LoadingPage,
@@ -176,5 +173,23 @@ export {
   CompanyAvatar,
 } from "./Avatar";
 
+// Export banner components
+export {
+  default as UnifiedBanner,
+  MovingTextBanner,
+  PromoBanner,
+  BandhaniBanner,
+  BANNER_CONSTANTS,
+  getBandhaniButtonAnimation,
+} from "./UnifiedBanner";
+
 // Export utility functions
 export { cn } from "../lib/utils";
+
+// Export new reusable components
+export { default as ViewToggle } from "./ViewToggle";
+export { default as SortDropdown } from "./SortDropdown";
+export { default as FilterButton } from "./FilterButton";
+export { default as PageHeader } from "./PageHeader";
+export { default as MobileFiltersOverlay } from "./MobileFiltersOverlay";
+export { default as ProductsPageControls } from "./ProductsPageControls";
