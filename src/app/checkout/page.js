@@ -28,9 +28,10 @@ export default function CheckoutPage() {
       </div>
       <div className="mt-6 flex items-center justify-between">
         <div className="text-lg font-semibold">Total: ₹{total}</div>
-        <Button>Place Order</Button>
+        <Button variant="danger" size="lg">
+          Place Order
+        </Button>
       </div>
     </div>
   );
 }
-

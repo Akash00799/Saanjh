@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import Button from "@/components/Button";
 
 export default function OtpPage() {
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
@@ -139,13 +140,9 @@ export default function OtpPage() {
 
               {/* Submit Button */}
               <div className="flex justify-center">
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="bg-[#143B4A] hover:bg-[#0F2A35] disabled:bg-gray-400 text-white font-medium py-3 px-8 rounded-lg transition-colors"
-                >
+                <Button type="submit" isLoading={isLoading} size="lg">
                   {isLoading ? "Verifying..." : "Submit"}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

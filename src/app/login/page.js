@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import Button from "@/components/Button";
 
 export default function LoginPage() {
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -90,13 +91,14 @@ export default function LoginPage() {
 
               {/* Login Button and Forgot Password */}
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-0">
-                <button
+                <Button
                   type="submit"
-                  disabled={isLoading}
-                  className="w-full sm:w-auto bg-[#143B4A] hover:bg-[#0F2A35] disabled:bg-gray-400 text-white font-medium py-2.5 sm:py-3 px-4 sm:px-6 rounded-lg transition-colors text-sm sm:text-base"
+                  isLoading={isLoading}
+                  size="lg"
+                  className="w-full sm:w-auto"
                 >
                   {isLoading ? "Logging In..." : "Log In"}
-                </button>
+                </Button>
                 <Link
                   href="#"
                   className="text-xs sm:text-sm text-[#C43C3C] underline-offset-4 hover:underline"

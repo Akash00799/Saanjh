@@ -160,7 +160,7 @@ export default function CartPage() {
               Add some products to continue shopping
             </p>
             <Link href="/products">
-              <Button className="bg-red-600 hover:bg-red-700 text-white px-6 sm:px-8 py-2 sm:py-3 rounded-lg text-sm sm:text-base">
+              <Button variant="danger" size="lg">
                 Continue Shopping
               </Button>
             </Link>
@@ -485,7 +485,10 @@ export default function CartPage() {
               {/* Place Order Button */}
               <Button
                 onClick={handlePlaceOrder}
-                className="w-full bg-red-600 hover:bg-red-700 text-white py-2 sm:py-3 rounded-lg font-semibold mt-4 sm:mt-6 text-sm sm:text-base"
+                variant="danger"
+                size="lg"
+                fullWidth
+                className="mt-4 sm:mt-6"
               >
                 Place Order
               </Button>
@@ -493,7 +496,9 @@ export default function CartPage() {
               {/* Clear Cart Button */}
               <Button
                 onClick={handleClearCart}
-                className="w-full bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg font-medium mt-2 text-sm sm:text-base"
+                variant="secondary"
+                fullWidth
+                className="mt-2"
               >
                 Clear Cart
               </Button>
@@ -572,15 +577,17 @@ export default function CartPage() {
                         Min. order: ₹{coupon.minOrder}
                       </p>
                     </div>
-                    <button
+                    <Button
                       onClick={() => {
                         setCouponCode(coupon.code);
                         handleApplyCoupon();
                       }}
-                      className="bg-red-600 text-white px-3 py-1 rounded text-xs sm:text-sm hover:bg-red-700 w-full sm:w-auto"
+                      variant="danger"
+                      size="sm"
+                      className="w-full sm:w-auto"
                     >
                       Apply
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -594,12 +601,13 @@ export default function CartPage() {
                 placeholder="Enter coupon code"
                 className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
               />
-              <button
+              <Button
                 onClick={handleApplyCoupon}
-                className="bg-red-600 text-white px-4 py-2 rounded-md text-sm hover:bg-red-700 w-full sm:w-auto"
+                variant="danger"
+                className="w-full sm:w-auto"
               >
                 Apply
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -638,18 +646,16 @@ export default function CartPage() {
             </p>
 
             <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
-              <button
-                onClick={handleCancelDelete}
-                className="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors text-sm sm:text-base"
-              >
+              <Button onClick={handleCancelDelete} variant="outline" fullWidth>
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => handleConfirmDelete(showDeleteConfirm)}
-                className="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors text-sm sm:text-base"
+                variant="danger"
+                fullWidth
               >
                 Remove
-              </button>
+              </Button>
             </div>
           </div>
         </div>
