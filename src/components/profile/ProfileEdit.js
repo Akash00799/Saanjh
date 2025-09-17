@@ -1,15 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useProfile } from "@/hooks/useRedux";
 
 export default function ProfileEdit() {
+  const { user, updateProfile } = useProfile();
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
-    firstName: "Rahul",
-    lastName: "Pareek",
-    email: "obo@gmail.com",
-    contactNumber: "9012345678",
+    firstName: user?.firstName || "Rahul",
+    lastName: user?.lastName || "Pareek",
+    email: user?.email || "obo@gmail.com",
+    contactNumber: user?.contactNumber || "9012345678",
   });
+
+  // Update form data when user data changes
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        firstName: user.firstName || "Rahul",
+        lastName: user.lastName || "Pareek",
+        email: user.email || "obo@gmail.com",
+        contactNumber: user.contactNumber || "9012345678",
+      });
+    }
+  }, [user]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -20,8 +34,8 @@ export default function ProfileEdit() {
   };
 
   const handleUpdate = () => {
-    // Handle update logic here
-    console.log("Updating profile:", formData);
+    // Update profile using Redux
+    updateProfile(formData);
     setIsEditing(false);
   };
 

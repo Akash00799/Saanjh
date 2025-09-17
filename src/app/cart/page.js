@@ -5,6 +5,7 @@ import { useCart, useProfile } from "@/hooks/useRedux";
 import Button from "@/components/Button";
 import Image from "next/image";
 import Link from "next/link";
+import EmptyCartAnimation from "@/components/EmptyCartAnimation";
 
 export default function CartPage() {
   const {
@@ -143,40 +144,7 @@ export default function CartPage() {
   };
 
   if (cartItems.length === 0) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="max-w-6xl mx-auto px-4 py-8 sm:py-12">
-          <div className="text-center">
-            <div className="w-24 h-24 sm:w-32 sm:h-32 mx-auto mb-4 sm:mb-6 bg-gray-200 rounded-full flex items-center justify-center">
-              <svg
-                className="w-12 h-12 sm:w-16 sm:h-16 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6m8 0V9a2 2 0 00-2-2H9a2 2 0 00-2 2v4.01"
-                />
-              </svg>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">
-              Your cart is empty
-            </h1>
-            <p className="text-sm sm:text-base text-gray-600 mb-6 sm:mb-8">
-              Add some products to continue shopping
-            </p>
-            <Link href="/products">
-              <Button variant="danger" size="lg">
-                Continue Shopping
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
+    return <EmptyCartAnimation />;
   }
 
   return (
@@ -205,7 +173,7 @@ export default function CartPage() {
                   <div className="w-20 h-24 sm:w-24 sm:h-32 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
                     <Image
                       src={item.image || "/products/tee.svg"}
-                      alt={item.title}
+                      alt={item.title || "Product image"}
                       width={96}
                       height={128}
                       className="w-full h-full object-cover"

@@ -1,55 +1,67 @@
 "use client";
 
 import { useState } from "react";
+import { useProfile } from "@/hooks/useRedux";
 import DeliveryInstructions from "./DeliveryInstructions";
 
 export default function Addresses() {
+  const {
+    addresses: reduxAddresses,
+    addAddress,
+    updateAddress,
+    removeAddress,
+  } = useProfile();
   const [showAddForm, setShowAddForm] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
   const [editingAddress, setEditingAddress] = useState(null);
 
-  const [addresses, setAddresses] = useState([
-    {
-      id: 1,
-      name: "Ankit Soni",
-      address:
-        "43/112, Chitarkoot Marg, Vaishali Nagar, Jaipur, Rajasthan - 302020",
-      phone: "9012345678",
-      isDefault: true,
-    },
-    {
-      id: 2,
-      name: "Ankit Soni",
-      address:
-        "43/112, Chitarkoot Marg, Vaishali Nagar, Jaipur, Rajasthan - 302020",
-      phone: "9012345678",
-      isDefault: false,
-    },
-    {
-      id: 3,
-      name: "Ankit Soni",
-      address:
-        "43/112, Chitarkoot Marg, Vaishali Nagar, Jaipur, Rajasthan - 302020",
-      phone: "9012345678",
-      isDefault: false,
-    },
-    {
-      id: 4,
-      name: "Ankit Soni",
-      address:
-        "43/112, Chitarkoot Marg, Vaishali Nagar, Jaipur, Rajasthan - 302020",
-      phone: "9012345678",
-      isDefault: false,
-    },
-    {
-      id: 5,
-      name: "Ankit Soni",
-      address:
-        "43/112, Chitarkoot Marg, Vaishali Nagar, Jaipur, Rajasthan - 302020",
-      phone: "9012345678",
-      isDefault: false,
-    },
-  ]);
+  // Use Redux addresses if available, otherwise fallback to local data
+  const [addresses, setAddresses] = useState(
+    reduxAddresses && reduxAddresses.length > 0
+      ? reduxAddresses
+      : [
+          {
+            id: 1,
+            name: "Ankit Soni",
+            address:
+              "43/112, Chitarkoot Marg, Vaishali Nagar, Jaipur, Rajasthan - 302020",
+            phone: "9012345678",
+            isDefault: true,
+          },
+          {
+            id: 2,
+            name: "Ankit Soni",
+            address:
+              "43/112, Chitarkoot Marg, Vaishali Nagar, Jaipur, Rajasthan - 302020",
+            phone: "9012345678",
+            isDefault: false,
+          },
+          {
+            id: 3,
+            name: "Ankit Soni",
+            address:
+              "43/112, Chitarkoot Marg, Vaishali Nagar, Jaipur, Rajasthan - 302020",
+            phone: "9012345678",
+            isDefault: false,
+          },
+          {
+            id: 4,
+            name: "Ankit Soni",
+            address:
+              "43/112, Chitarkoot Marg, Vaishali Nagar, Jaipur, Rajasthan - 302020",
+            phone: "9012345678",
+            isDefault: false,
+          },
+          {
+            id: 5,
+            name: "Ankit Soni",
+            address:
+              "43/112, Chitarkoot Marg, Vaishali Nagar, Jaipur, Rajasthan - 302020",
+            phone: "9012345678",
+            isDefault: false,
+          },
+        ]
+  );
 
   const [formData, setFormData] = useState({
     name: "Ankit",

@@ -3,9 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useProfile } from "@/hooks/useRedux";
 import Button from "@/components/Button";
 
 export default function SignupPage() {
+  const { updateProfile } = useProfile();
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -26,6 +28,12 @@ export default function SignupPage() {
 
     setTimeout(() => {
       console.log("Creating account with:", formData);
+      // Update profile with user data
+      updateProfile({
+        firstName: formData.name.split(" ")[0] || formData.name,
+        lastName: formData.name.split(" ").slice(1).join(" ") || "",
+        contactNumber: formData.phone,
+      });
       alert("Account created successfully!");
       setIsLoading(false);
     }, 1000);

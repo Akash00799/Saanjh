@@ -4,9 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useProfile } from "@/hooks/useRedux";
 import Button from "@/components/Button";
 
 export default function LoginPage() {
+  const { updateProfile } = useProfile();
   const [phoneNumber, setPhoneNumber] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -15,9 +17,11 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
 
-    // Simulate API call
+    // Simulate API call and update Redux profile
     setTimeout(() => {
       console.log("Logging in with phone:", phoneNumber);
+      // Update profile with phone number
+      updateProfile({ contactNumber: phoneNumber });
       // Navigate to OTP page after successful login
       router.push("/otp");
       setIsLoading(false);

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useProfile } from "@/hooks/useRedux";
 import ProfileEdit from "@/components/profile/ProfileEdit";
 import Orders from "@/components/profile/Orders";
 import OrderDetails from "@/components/profile/OrderDetails";
@@ -12,6 +13,7 @@ import TransactionHistory from "@/components/profile/TransactionHistory";
 
 export default function ProfilePage() {
   const router = useRouter();
+  const { user, orders, addresses, coupons, transactions } = useProfile();
   const [activeTab, setActiveTab] = useState("profile");
   const [selectedOrderId, setSelectedOrderId] = useState(null);
 

@@ -2,52 +2,58 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useProfile } from "@/hooks/useRedux";
 
 export default function Orders({ onOrderClick }) {
+  const { orders: reduxOrders } = useProfile();
   const [searchTerm, setSearchTerm] = useState("");
   const [hasOrders, setHasOrders] = useState(false); // Toggle this to show/hide orders
 
-  const orders = [
-    {
-      id: "0123456789",
-      date: "April 10, 2025",
-      status: "Delivered",
-      statusText: "Your item has been delivered",
-      product: {
-        name: "Cotton slub printed straight line Saanjh by ashi Monochrome printed kurti",
-        price: "₹ 500.00",
-        size: "M",
-        color: "Black",
-        image: "/products/kurti.jpg",
-      },
-    },
-    {
-      id: "0123456790",
-      date: "April 8, 2025",
-      status: "Delivered",
-      statusText: "Your item has been delivered",
-      product: {
-        name: "Everyuth Naturals Walnut Scrub",
-        price: "₹ 299.00",
-        size: "100ml",
-        color: "Original",
-        image: "/products/scrub.jpg",
-      },
-    },
-    {
-      id: "0123456791",
-      date: "April 5, 2025",
-      status: "Delivered",
-      statusText: "Your item has been delivered",
-      product: {
-        name: "Everyuth Naturals Walnut Scrub",
-        price: "₹ 299.00",
-        size: "100ml",
-        color: "Original",
-        image: "/products/scrub.jpg",
-      },
-    },
-  ];
+  // Use Redux orders if available, otherwise fallback to local data
+  const orders =
+    reduxOrders && reduxOrders.length > 0
+      ? reduxOrders
+      : [
+          {
+            id: "0123456789",
+            date: "April 10, 2025",
+            status: "Delivered",
+            statusText: "Your item has been delivered",
+            product: {
+              name: "Cotton slub printed straight line Saanjh by ashi Monochrome printed kurti",
+              price: "₹ 500.00",
+              size: "M",
+              color: "Black",
+              image: "/products/kurti.jpg",
+            },
+          },
+          {
+            id: "0123456790",
+            date: "April 8, 2025",
+            status: "Delivered",
+            statusText: "Your item has been delivered",
+            product: {
+              name: "Everyuth Naturals Walnut Scrub",
+              price: "₹ 299.00",
+              size: "100ml",
+              color: "Original",
+              image: "/products/scrub.jpg",
+            },
+          },
+          {
+            id: "0123456791",
+            date: "April 5, 2025",
+            status: "Delivered",
+            statusText: "Your item has been delivered",
+            product: {
+              name: "Everyuth Naturals Walnut Scrub",
+              price: "₹ 299.00",
+              size: "100ml",
+              color: "Original",
+              image: "/products/scrub.jpg",
+            },
+          },
+        ];
 
   if (!hasOrders) {
     return (
