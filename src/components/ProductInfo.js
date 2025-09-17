@@ -1,0 +1,545 @@
+"use client";
+
+import { useState, useMemo, useCallback, memo } from "react";
+import { useDispatch } from "react-redux";
+import { addItem } from "@/store/cartSlice";
+
+// Pre-computed constants for maximum performance
+const CONSTANTS = {
+  MAX_QUANTITY: 99,
+  MIN_QUANTITY: 1,
+  DEFAULT_QUANTITY: 1,
+  RATING_STARS: 5,
+  CURRENCY_SYMBOL: "₹",
+};
+
+// Pre-computed styles for maximum performance
+const STYLES = {
+  container: "space-y-6",
+  title: "text-3xl font-bold text-gray-900 mb-2",
+  description: "text-gray-600 leading-relaxed",
+  separator:
+    "w-full h-px bg-gradient-to-r from-gray-200 via-gray-400 to-gray-200 mb-6",
+  priceSection: "flex items-start justify-between mb-4",
+  priceContainer: "flex flex-col",
+  currentPrice: "text-3xl font-bold text-gray-900 mb-2",
+  priceDetails: "flex items-center space-x-3",
+  originalPrice: "text-xl text-gray-500 line-through",
+  discount: "text-sm bg-green-100 text-green-800 px-2 py-1 rounded",
+  ratingSection: "flex items-center space-x-3",
+  ratingBadge:
+    "flex items-center space-x-2 bg-amber-50 px-3 py-2 rounded-full border border-amber-200",
+  ratingIcon: "w-4 h-4 text-amber-600",
+  ratingText: "text-sm font-medium text-amber-700",
+  reviewBadge:
+    "flex items-center space-x-2 bg-blue-50 px-3 py-2 rounded-full border border-blue-200",
+  reviewIcon: "w-4 h-4 text-blue-600",
+  reviewText: "text-sm font-medium text-blue-700",
+  colorSection: "mb-6",
+  colorTitle: "text-lg font-semibold text-gray-800 mb-4",
+  colorGrid: "flex space-x-4",
+  colorButton: "relative w-12 h-12 rounded-full border-2",
+  colorButtonSelected: "ring-2 ring-blue-500 ring-offset-2",
+  colorButtonUnselected: "hover:scale-110",
+  colorCheck: "absolute inset-0 flex items-center justify-center",
+  checkIcon: "w-6 h-6 text-white",
+  sizeSection: "mb-6",
+  sizeTitle: "text-lg font-semibold text-gray-800 mb-4",
+  sizeGrid: "grid grid-cols-4 gap-3",
+  sizeButton:
+    "px-4 py-3 text-center border-2 rounded-lg font-medium transition-all duration-200",
+  sizeButtonSelected: "border-blue-500 bg-blue-50 text-blue-700",
+  sizeButtonUnselected: "border-gray-200 hover:border-gray-300",
+  sizeButtonUnavailable:
+    "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed",
+  quantitySection: "mb-6",
+  quantityTitle: "text-lg font-semibold text-gray-800 mb-4",
+  quantityContainer: "flex items-center space-x-4",
+  quantityButton:
+    "w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors",
+  quantityInput:
+    "w-16 text-center border border-gray-300 rounded-lg py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent",
+  actionButtons: "flex space-x-4 mb-6",
+  addToCartButton:
+    "flex-1 bg-[#04465E] text-white py-4 px-6 rounded-lg font-semibold hover:bg-[#033a4f] transition-colors duration-200 flex items-center justify-center space-x-2",
+  wishlistButton:
+    "flex items-center space-x-2 text-red-600 hover:text-red-700 transition-colors",
+  wishlistIcon: "w-5 h-5",
+  wishlistText: "text-sm font-medium",
+  serviceInfo: "bg-gray-50 rounded-lg p-4",
+  serviceTitle: "text-sm font-semibold text-gray-800 mb-2",
+  serviceText: "text-gray-500 text-sm",
+  serviceLink: "underline cursor-pointer",
+};
+
+// Pre-computed utility functions for maximum performance
+const UTILS = {
+  // Format price with currency
+  formatPrice: (price) =>
+    `${CONSTANTS.CURRENCY_SYMBOL}${price?.toFixed(2) || "0.00"}`,
+
+  // Calculate discount percentage
+  calculateDiscount: (originalPrice, currentPrice) => {
+    if (!originalPrice || !currentPrice) return 0;
+    return Math.round(((originalPrice - currentPrice) / originalPrice) * 100);
+  },
+
+  // Generate star rating
+  generateStars: (rating) => {
+    return Array.from({ length: CONSTANTS.RATING_STARS }, (_, i) => ({
+      id: i,
+      filled: i < Math.floor(rating),
+      half: i === Math.floor(rating) && rating % 1 !== 0,
+    }));
+  },
+
+  // Validate quantity
+  validateQuantity: (quantity) => {
+    return Math.max(
+      CONSTANTS.MIN_QUANTITY,
+      Math.min(CONSTANTS.MAX_QUANTITY, quantity)
+    );
+  },
+};
+
+// Highly optimized color button component
+const ColorButton = memo(({ color, isSelected, onSelect, index }) => {
+  const handleClick = useCallback(() => {
+    onSelect(index);
+  }, [index, onSelect]);
+
+  const buttonClasses = useMemo(
+    () =>
+      `${STYLES.colorButton} ${color.class} ${
+        isSelected ? STYLES.colorButtonSelected : STYLES.colorButtonUnselected
+      }`,
+    [color.class, isSelected]
+  );
+
+  return (
+    <button
+      onClick={handleClick}
+      className={buttonClasses}
+      aria-label={`Select ${color.name} color`}
+      type="button"
+    >
+      {isSelected && (
+        <div className={STYLES.colorCheck}>
+          <svg
+            className={STYLES.checkIcon}
+            fill="currentColor"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <path
+              fillRule="evenodd"
+              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+              clipRule="evenodd"
+            />
+          </svg>
+        </div>
+      )}
+    </button>
+  );
+});
+
+// Highly optimized size button component
+const SizeButton = memo(({ size, isSelected, isAvailable, onSelect }) => {
+  const handleClick = useCallback(() => {
+    if (isAvailable) {
+      onSelect(size.name);
+    }
+  }, [size.name, isAvailable, onSelect]);
+
+  const buttonClasses = useMemo(() => {
+    if (!isAvailable) return STYLES.sizeButtonUnavailable;
+    return `${STYLES.sizeButton} ${
+      isSelected ? STYLES.sizeButtonSelected : STYLES.sizeButtonUnselected
+    }`;
+  }, [isSelected, isAvailable]);
+
+  return (
+    <button
+      onClick={handleClick}
+      className={buttonClasses}
+      disabled={!isAvailable}
+      aria-label={`Select ${size.name} size`}
+      type="button"
+    >
+      {size.name}
+    </button>
+  );
+});
+
+// Highly optimized quantity selector component
+const QuantitySelector = memo(({ quantity, onQuantityChange }) => {
+  const handleDecrease = useCallback(() => {
+    onQuantityChange(quantity - 1);
+  }, [quantity, onQuantityChange]);
+
+  const handleIncrease = useCallback(() => {
+    onQuantityChange(quantity + 1);
+  }, [quantity, onQuantityChange]);
+
+  const handleInputChange = useCallback(
+    (e) => {
+      const newQuantity = parseInt(e.target.value) || CONSTANTS.MIN_QUANTITY;
+      onQuantityChange(UTILS.validateQuantity(newQuantity));
+    },
+    [onQuantityChange]
+  );
+
+  return (
+    <div className={STYLES.quantityContainer}>
+      <button
+        onClick={handleDecrease}
+        disabled={quantity <= CONSTANTS.MIN_QUANTITY}
+        className={STYLES.quantityButton}
+        aria-label="Decrease quantity"
+        type="button"
+      >
+        <svg
+          className="w-4 h-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M20 12H4"
+          />
+        </svg>
+      </button>
+
+      <input
+        type="number"
+        value={quantity}
+        onChange={handleInputChange}
+        min={CONSTANTS.MIN_QUANTITY}
+        max={CONSTANTS.MAX_QUANTITY}
+        className={STYLES.quantityInput}
+        aria-label="Quantity"
+      />
+
+      <button
+        onClick={handleIncrease}
+        disabled={quantity >= CONSTANTS.MAX_QUANTITY}
+        className={STYLES.quantityButton}
+        aria-label="Increase quantity"
+        type="button"
+      >
+        <svg
+          className="w-4 h-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M12 4v16m8-8H4"
+          />
+        </svg>
+      </button>
+    </div>
+  );
+});
+
+// Main highly optimized ProductInfo component
+const ProductInfo = memo(
+  ({
+    product = {},
+    onAddToCart = null,
+    onAddToWishlist = null,
+    className = "",
+    ...props
+  }) => {
+    const dispatch = useDispatch();
+
+    // State management
+    const [selectedColor, setSelectedColor] = useState(0);
+    const [selectedSize, setSelectedSize] = useState("");
+    const [quantity, setQuantity] = useState(CONSTANTS.DEFAULT_QUANTITY);
+
+    // Pre-computed product data for maximum performance
+    const productColors = useMemo(
+      () =>
+        product?.colors || [
+          { id: 1, name: "Black", class: "bg-black" },
+          { id: 2, name: "White", class: "bg-white border border-gray-300" },
+          { id: 3, name: "Blue", class: "bg-blue-500" },
+          { id: 4, name: "Red", class: "bg-red-500" },
+        ],
+      [product?.colors]
+    );
+
+    const productSizes = useMemo(
+      () =>
+        product?.sizes || [
+          { id: 1, name: "S", available: true },
+          { id: 2, name: "M", available: true },
+          { id: 3, name: "L", available: true },
+          { id: 4, name: "XL", available: false },
+        ],
+      [product?.sizes]
+    );
+
+    const discountPercentage = useMemo(
+      () => UTILS.calculateDiscount(product?.originalPrice, product?.price),
+      [product?.originalPrice, product?.price]
+    );
+
+    const stars = useMemo(
+      () => UTILS.generateStars(product?.rating || 0),
+      [product?.rating]
+    );
+
+    // Optimized event handlers
+    const handleAddToCart = useCallback(() => {
+      const cartItem = {
+        ...product,
+        quantity,
+        selectedColor: productColors[selectedColor]?.name,
+        selectedSize: selectedSize,
+      };
+
+      if (onAddToCart) {
+        onAddToCart(cartItem);
+      } else {
+        dispatch(addItem(cartItem));
+      }
+    }, [
+      dispatch,
+      product,
+      quantity,
+      selectedColor,
+      selectedSize,
+      productColors,
+      onAddToCart,
+    ]);
+
+    const handleAddToWishlist = useCallback(() => {
+      if (onAddToWishlist) {
+        onAddToWishlist(product);
+      }
+    }, [onAddToWishlist, product]);
+
+    const handleQuantityChange = useCallback((newQuantity) => {
+      setQuantity(UTILS.validateQuantity(newQuantity));
+    }, []);
+
+    const handleColorSelect = useCallback((index) => {
+      setSelectedColor(index);
+    }, []);
+
+    const handleSizeSelect = useCallback((sizeName) => {
+      setSelectedSize(sizeName);
+    }, []);
+
+    // Set default size when product loads
+    useMemo(() => {
+      if (productSizes?.length && !selectedSize) {
+        const firstAvailableSize = productSizes.find((size) => size.available);
+        if (firstAvailableSize) {
+          setSelectedSize(firstAvailableSize.name);
+        }
+      }
+    }, [productSizes, selectedSize]);
+
+    return (
+      <div className={`${STYLES.container} ${className}`} {...props}>
+        {/* Product Title */}
+        <h1 className={STYLES.title}>{product?.title || "Product Title"}</h1>
+
+        {/* Action Buttons */}
+        <div className={STYLES.actionButtons}>
+          <button
+            onClick={handleAddToWishlist}
+            className={STYLES.wishlistButton}
+            aria-label="Add to wishlist"
+            type="button"
+          >
+            <svg
+              className={STYLES.wishlistIcon}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+              />
+            </svg>
+            <span className={STYLES.wishlistText}>Wishlist</span>
+          </button>
+        </div>
+
+        {/* Product Description */}
+        <p className={STYLES.description}>
+          {product?.description || "Product description not available"}
+        </p>
+
+        {/* Separator Line */}
+        <div className={STYLES.separator}></div>
+
+        {/* Price and Rating Section */}
+        <div className={STYLES.priceSection}>
+          {/* Price Section */}
+          <div className={STYLES.priceContainer}>
+            <span className={STYLES.currentPrice}>
+              {UTILS.formatPrice(product?.price)}
+            </span>
+            <div className={STYLES.priceDetails}>
+              {product?.originalPrice && (
+                <span className={STYLES.originalPrice}>
+                  {UTILS.formatPrice(product?.originalPrice)}
+                </span>
+              )}
+              {discountPercentage > 0 && (
+                <span className={STYLES.discount}>
+                  {discountPercentage}% OFF
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Rating Section */}
+          <div className={STYLES.ratingSection}>
+            <div className={STYLES.ratingBadge}>
+              <svg
+                className={STYLES.ratingIcon}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
+                />
+              </svg>
+              <span className={STYLES.ratingText}>
+                {product?.rating || "0.0"}
+              </span>
+            </div>
+
+            <div className={STYLES.reviewBadge}>
+              <svg
+                className={STYLES.reviewIcon}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                />
+              </svg>
+              <span className={STYLES.reviewText}>
+                {product?.reviewCount || 0} Reviews
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Separator Line */}
+        <div className={STYLES.separator}></div>
+
+        {/* Color Selection */}
+        <div className={STYLES.colorSection}>
+          <h3 className={STYLES.colorTitle}>Choose a Color</h3>
+          <div className={STYLES.colorGrid}>
+            {productColors.map((color, index) => (
+              <ColorButton
+                key={color.id}
+                color={color}
+                isSelected={selectedColor === index}
+                onSelect={handleColorSelect}
+                index={index}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Size Selection */}
+        <div className={STYLES.sizeSection}>
+          <h3 className={STYLES.sizeTitle}>Choose a Size</h3>
+          <div className={STYLES.sizeGrid}>
+            {productSizes.map((size) => (
+              <SizeButton
+                key={size.id}
+                size={size}
+                isSelected={selectedSize === size.name}
+                isAvailable={size.available}
+                onSelect={handleSizeSelect}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Quantity Selection */}
+        <div className={STYLES.quantitySection}>
+          <h3 className={STYLES.quantityTitle}>Quantity</h3>
+          <QuantitySelector
+            quantity={quantity}
+            onQuantityChange={handleQuantityChange}
+          />
+        </div>
+
+        {/* Add to Cart Button */}
+        <button
+          onClick={handleAddToCart}
+          className={STYLES.addToCartButton}
+          aria-label="Add to cart"
+          type="button"
+        >
+          <svg
+            className="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6m8 0V9a2 2 0 00-2-2H9a2 2 0 00-2 2v4.01"
+            />
+          </svg>
+          <span>Add to Cart</span>
+        </button>
+
+        {/* Service Information */}
+        <div className={STYLES.serviceInfo}>
+          <h4 className={STYLES.serviceTitle}>Free 30 days Delivery Return</h4>
+          <p className={STYLES.serviceText}>
+            Free 30 days Delivery Return.{" "}
+            <span className={STYLES.serviceLink}>Details</span>
+          </p>
+        </div>
+      </div>
+    );
+  }
+);
+
+// Add display names for debugging
+ColorButton.displayName = "ColorButton";
+SizeButton.displayName = "SizeButton";
+QuantitySelector.displayName = "QuantitySelector";
+ProductInfo.displayName = "ProductInfo";
+
+export default ProductInfo;

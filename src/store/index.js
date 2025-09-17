@@ -7,6 +7,11 @@ import cartReducer from "@/store/cartSlice";
 import productsReducer from "@/store/productsSlice";
 import profileReducer from "@/store/profileSlice";
 import wishlistReducer from "@/store/wishlistSlice";
+import {
+  errorMiddleware,
+  loggingMiddleware,
+  performanceMiddleware,
+} from "@/store/middleware/errorMiddleware";
 
 const store = configureStore({
   reducer: {
@@ -15,6 +20,16 @@ const store = configureStore({
     profile: profileReducer,
     wishlist: wishlistReducer,
   },
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware({
+      serializableCheck: {
+        ignoredActions: ["persist/PERSIST", "persist/REHYDRATE"],
+      },
+    })
+      .concat(errorMiddleware.middleware)
+      .concat(loggingMiddleware.middleware)
+      .concat(performanceMiddleware.middleware),
+  devTools: process.env.NODE_ENV !== "production",
 });
 
 function persistCart(items) {

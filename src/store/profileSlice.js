@@ -1,7 +1,46 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { userAPI, orderAPI } from "@/services/api";
+
+// Async thunks for profile API calls
+export const fetchUserProfile = createAsyncThunk(
+  "profile/fetchUserProfile",
+  async (userId, { rejectWithValue }) => {
+    try {
+      const response = await userAPI.getProfile(userId);
+      return response;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
+export const updateUserProfile = createAsyncThunk(
+  "profile/updateUserProfile",
+  async ({ userId, updates }, { rejectWithValue }) => {
+    try {
+      const response = await userAPI.updateProfile(userId, updates);
+      return response;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
+export const fetchUserOrders = createAsyncThunk(
+  "profile/fetchUserOrders",
+  async ({ userId, page = 1, limit = 10 }, { rejectWithValue }) => {
+    try {
+      const response = await orderAPI.getUserOrders(userId, page, limit);
+      return response;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
 
 const initialState = {
   user: {
+    id: null,
     firstName: "Rahul",
     lastName: "Pareek",
     email: "obo@gmail.com",
@@ -177,6 +216,55 @@ const profileSlice = createSlice({
       state.error = null;
     },
   },
+
+  extraReducers: (builder) => {
+    builder
+      // Fetch User Profile
+      .addCase(fetchUserProfile.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchUserProfile.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.user = { ...state.user, ...action.payload };
+        state.status = "succeeded";
+      })
+      .addCase(fetchUserProfile.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload;
+        state.status = "failed";
+      })
+      // Update User Profile
+      .addCase(updateUserProfile.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(updateUserProfile.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.user = { ...state.user, ...action.payload };
+        state.status = "succeeded";
+      })
+      .addCase(updateUserProfile.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload;
+        state.status = "failed";
+      })
+      // Fetch User Orders
+      .addCase(fetchUserOrders.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchUserOrders.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.orders = action.payload.orders || action.payload;
+        state.status = "succeeded";
+      })
+      .addCase(fetchUserOrders.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload;
+        state.status = "failed";
+      });
+  },
 });
 
 export const {
@@ -198,16 +286,3 @@ export const {
 } = profileSlice.actions;
 
 export default profileSlice.reducer;
-
-
-
-
-
-
-
-
-
-
-
-
-

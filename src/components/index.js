@@ -9,6 +9,17 @@ export { default as PerformanceMonitor } from "./PerformanceMonitor";
 export { default as ProductCard } from "./ProductCard";
 export { default as ProductFilters } from "./ProductFilters";
 export { default as ProductGrid } from "./ProductGrid";
+
+// Export new product detail components
+export { default as ProductImageGallery } from "./ProductImageGallery";
+export { default as ProductInfo } from "./ProductInfo";
+export { default as StarRating } from "./StarRating";
+export { default as ProductTabs } from "./ProductTabs";
+export { default as ProductBenefits } from "./ProductBenefits";
+export { default as ReviewSection } from "./ReviewSection";
+export { default as AccordionSection } from "./AccordionSection";
+export { default as LoadingSkeleton } from "./LoadingSkeleton";
+
 export { default as SearchModal } from "./SearchModal";
 export { default as Footer } from "./Footer";
 export { default as Navbar } from "./Navbar";
@@ -41,7 +52,6 @@ export {
 export {
   LoadingSpinner,
   LoadingDots,
-  LoadingSkeleton,
   LoadingOverlay,
   LoadingButton,
   LoadingPage,
@@ -94,14 +104,7 @@ export {
 } from "./Dropdown";
 
 // Export medium priority components
-export {
-  Tabs,
-  Tab,
-  TabList,
-  TabPanel,
-  ControlledTabs,
-  ProductTabs,
-} from "./Tabs";
+export { Tabs, Tab, TabList, TabPanel, ControlledTabs } from "./Tabs";
 
 export {
   Tooltip,

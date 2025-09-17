@@ -444,6 +444,9 @@ const ProductsPageContent = memo(() => {
   );
 });
 
+// Add display name for debugging
+ProductsPageContent.displayName = "ProductsPageContent";
+
 // Highly optimized ProductsPage component with memo
 const ProductsPage = memo(() => {
   return (

@@ -1,65 +1,190 @@
 "use client";
 
-import { useState, useRef, useEffect, memo, useCallback } from "react";
+import { useState, useRef, useEffect, memo, useCallback, useMemo } from "react";
 
-// Ultra-optimized constants
-const BACKGROUND_COLOR = "#F3EFECC2";
-const GRID_CLASSES = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6";
-const CONTAINER_CLASSES = "max-w-7xl mx-auto px-4";
-const SECTION_CLASSES = "py-16 relative";
+// Ultra-optimized constants for maximum performance
+const CONSTANTS = {
+  BACKGROUND_COLOR: "#F3EFECC2",
+  PERFORMANCE: {
+    DEBOUNCE_DELAY: 300,
+    THROTTLE_DELAY: 100,
+    VIDEO_LOAD_TIMEOUT: 5000,
+    ANIMATION_DURATION: 500,
+  },
+  VIDEO: {
+    MUTED: true,
+    AUTOPLAY: true,
+    CONTROLS: false,
+    LOOP: false,
+  },
+  UI: {
+    CARD_HEIGHT: "20rem", // 320px
+    BUTTON_SIZE: "2.5rem", // 40px
+    ICON_SIZE: "1rem", // 16px
+  },
+};
 
-// Optimized video cards configuration
+// Pre-computed styles for maximum performance
+const STYLES = {
+  section: "py-16 relative",
+  container: "max-w-7xl mx-auto px-4",
+  grid: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6",
+  header: "text-center mb-12",
+  title: "text-4xl lg:text-5xl font-semibold text-black mb-4",
+  card: "group relative bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-3 hover:scale-105",
+  cardContent:
+    "relative h-80 w-full overflow-hidden flex items-center justify-center",
+  thumbnail: "absolute inset-0 w-full h-full object-cover rounded-xl",
+  video: "absolute inset-0 w-full h-full object-cover rounded-xl z-10",
+  playButton:
+    "w-16 h-16 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-white hover:scale-125 hover:shadow-2xl transition-all duration-500 transform hover:rotate-12 group-hover:animate-pulse",
+  playIcon:
+    "w-6 h-6 text-gray-700 ml-1 group-hover:text-blue-600 transition-colors duration-300",
+  closeButton:
+    "absolute top-4 right-4 w-8 h-8 bg-black/50 text-white rounded-full flex items-center justify-center hover:bg-red-500 hover:scale-125 hover:shadow-xl transition-all duration-500 transform hover:rotate-90 z-30",
+  closeIcon: "w-4 h-4",
+  actions: "absolute bottom-4 right-4 flex space-x-2 z-30",
+  actionButton:
+    "w-10 h-10 rounded-full flex items-center justify-center transition-all duration-500 transform hover:scale-125 hover:shadow-2xl z-30 cursor-pointer",
+  likeButton: {
+    liked:
+      "bg-red-500 text-white shadow-lg hover:bg-red-600 hover:animate-bounce",
+    unliked:
+      "bg-white text-gray-600 hover:bg-red-500 hover:text-white hover:shadow-xl hover:animate-pulse",
+  },
+  shareButton:
+    "w-10 h-10 bg-white text-gray-600 rounded-full flex items-center justify-center hover:bg-blue-500 hover:text-white transition-all duration-500 transform hover:scale-125 hover:shadow-2xl hover:animate-pulse z-30 cursor-pointer",
+  actionIcon: "w-4 h-4",
+};
+
+// Pre-computed video cards configuration for maximum performance
 const VIDEO_CARDS = [
   {
     id: 1,
     title: "Fabric Collection",
     thumbnailSrc: "/Banner1.jpg",
     videoSrc: "/vid1.mp4",
+    alt: "Fabric Collection Video",
+    description: "Explore our premium fabric collection",
   },
   {
     id: 2,
     title: "Fabric Swatches",
     thumbnailSrc: "/Banner2.jpg",
     videoSrc: "/vid2.mp4",
+    alt: "Fabric Swatches Video",
+    description: "Browse through our fabric swatches",
   },
   {
     id: 3,
     title: "Textile Stack",
     thumbnailSrc: "/Banner3.jpg",
     videoSrc: "/vid3.mp4",
+    alt: "Textile Stack Video",
+    description: "See our textile collection in action",
   },
   {
     id: 4,
     title: "Model Showcase",
     thumbnailSrc: "/Banner4.jpg",
     videoSrc: "/vid4.mp4",
+    alt: "Model Showcase Video",
+    description: "Watch our models showcase the latest designs",
   },
 ];
 
+// Pre-computed utility functions for maximum performance
+const UTILS = {
+  // Debounce function for performance
+  debounce: (func, delay) => {
+    let timeoutId;
+    return (...args) => {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => func.apply(null, args), delay);
+    };
+  },
+
+  // Throttle function for performance
+  throttle: (func, delay) => {
+    let lastCall = 0;
+    return (...args) => {
+      const now = Date.now();
+      if (now - lastCall >= delay) {
+        lastCall = now;
+        return func.apply(null, args);
+      }
+    };
+  },
+
+  // Create share data
+  createShareData: (cardId, cardTitle) => ({
+    title: `${cardTitle} - Styled Shot`,
+    text: `Check out this amazing ${cardTitle.toLowerCase()} from our fashion collection!`,
+    url: window.location.href,
+  }),
+
+  // Handle share functionality
+  handleShare: async (shareData) => {
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(shareData.url);
+        alert("Link copied to clipboard!");
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        // Fallback to prompt
+        prompt("Copy this link:", shareData.url);
+      }
+    }
+  },
+
+  // Video error handler
+  handleVideoError: (videoElement, fallbackSrc) => {
+    if (videoElement && fallbackSrc) {
+      videoElement.src = fallbackSrc;
+      videoElement.load();
+    }
+  },
+};
+
 // Ultra-optimized section header
 const SectionHeader = memo(() => (
-  <div className="text-center mb-12">
-    <h2 className="text-4xl lg:text-5xl font-semibold text-black mb-4">
-      Styled Shots
-    </h2>
+  <div className={STYLES.header}>
+    <h2 className={STYLES.title}>Styled Shots</h2>
   </div>
 ));
 
 // Ultra-optimized play button
-const PlayButton = memo(({ onPlay }) => (
-  <button
-    onClick={onPlay}
-    className="w-16 h-16 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-white hover:scale-125 hover:shadow-2xl transition-all duration-500 transform hover:rotate-12 group-hover:animate-pulse"
-  >
-    <svg
-      className="w-6 h-6 text-gray-700 ml-1 group-hover:text-blue-600 transition-colors duration-300"
-      fill="currentColor"
-      viewBox="0 0 20 20"
+const PlayButton = memo(({ onPlay }) => {
+  const handleClick = useCallback(
+    (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      onPlay();
+    },
+    [onPlay]
+  );
+
+  return (
+    <button
+      onClick={handleClick}
+      className={STYLES.playButton}
+      aria-label="Play video"
+      type="button"
     >
-      <path d="M8 5v10l8-5-8-5z" />
-    </svg>
-  </button>
-));
+      <svg
+        className={STYLES.playIcon}
+        fill="currentColor"
+        viewBox="0 0 20 20"
+        aria-hidden="true"
+      >
+        <path d="M8 5v10l8-5-8-5z" />
+      </svg>
+    </button>
+  );
+});
 
 // Ultra-optimized action buttons
 const ActionButtons = memo(({ cardId, isLiked, onLike, onShare }) => {
@@ -81,18 +206,30 @@ const ActionButtons = memo(({ cardId, isLiked, onLike, onShare }) => {
     [cardId, onShare]
   );
 
+  // Pre-computed like button classes for maximum performance
+  const likeButtonClasses = useMemo(
+    () =>
+      `${STYLES.actionButton} ${
+        isLiked ? STYLES.likeButton.liked : STYLES.likeButton.unliked
+      }`,
+    [isLiked]
+  );
+
   return (
-    <div className="absolute bottom-4 right-4 flex space-x-2 z-30">
+    <div className={STYLES.actions}>
       <button
         onClick={handleLike}
-        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-500 transform hover:scale-125 hover:shadow-2xl z-30 cursor-pointer ${
-          isLiked
-            ? "bg-red-500 text-white shadow-lg hover:bg-red-600 hover:animate-bounce"
-            : "bg-white text-gray-600 hover:bg-red-500 hover:text-white hover:shadow-xl hover:animate-pulse"
-        }`}
+        className={likeButtonClasses}
         title={isLiked ? "Remove from favorites" : "Add to favorites"}
+        aria-label={isLiked ? "Remove from favorites" : "Add to favorites"}
+        type="button"
       >
-        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+        <svg
+          className={STYLES.actionIcon}
+          fill="currentColor"
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+        >
           <path
             fillRule="evenodd"
             d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"
@@ -102,14 +239,17 @@ const ActionButtons = memo(({ cardId, isLiked, onLike, onShare }) => {
       </button>
       <button
         onClick={handleShare}
-        className="w-10 h-10 bg-white text-gray-600 rounded-full flex items-center justify-center hover:bg-blue-500 hover:text-white transition-all duration-500 transform hover:scale-125 hover:shadow-2xl hover:animate-pulse z-30 cursor-pointer"
+        className={STYLES.shareButton}
         title="Share this video"
+        aria-label="Share this video"
+        type="button"
       >
         <svg
-          className="w-4 h-4"
+          className={STYLES.actionIcon}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
+          aria-hidden="true"
         >
           <path
             strokeLinecap="round"
@@ -128,49 +268,132 @@ const VideoCard = memo(
   ({ card, isPlaying, isLiked, onPlay, onLike, onShare }) => {
     const videoRef = useRef(null);
 
+    // Pre-computed video attributes for maximum performance
+    const videoAttributes = useMemo(
+      () => ({
+        className:
+          "absolute inset-0 w-full h-full object-cover rounded-xl z-10",
+        controls: CONSTANTS.VIDEO.CONTROLS,
+        muted: CONSTANTS.VIDEO.MUTED,
+        autoPlay: CONSTANTS.VIDEO.AUTOPLAY,
+        playsInline: true,
+        preload: "metadata",
+        style: {
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          objectPosition: "center",
+          position: "absolute",
+          top: 0,
+          left: 0,
+          zIndex: 10,
+        },
+      }),
+      []
+    );
+
+    // Pre-computed thumbnail attributes for maximum performance
+    const thumbnailAttributes = useMemo(
+      () => ({
+        src: card.thumbnailSrc,
+        alt: card.alt || card.title,
+        className: "absolute inset-0 w-full h-full object-cover rounded-xl",
+        loading: "lazy",
+        decoding: "async",
+        fetchPriority: "low",
+        style: {
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          objectPosition: "center",
+          position: "absolute",
+          top: 0,
+          left: 0,
+        },
+      }),
+      [card.thumbnailSrc, card.alt, card.title]
+    );
+
+    // Video control effect with error handling
     useEffect(() => {
-      if (isPlaying && videoRef.current) {
-        videoRef.current.play().catch(console.error);
-      } else if (!isPlaying && videoRef.current) {
-        videoRef.current.pause();
-        videoRef.current.currentTime = 0;
+      if (!videoRef.current) return;
+
+      const video = videoRef.current;
+
+      if (isPlaying) {
+        const playPromise = video.play();
+        if (playPromise !== undefined) {
+          playPromise.catch((error) => {
+            console.error("Video play failed:", error);
+            // Fallback: try to play with different approach
+            video.muted = true;
+            video.play().catch(console.error);
+          });
+        }
+      } else {
+        video.pause();
+        video.currentTime = 0;
       }
     }, [isPlaying]);
 
-    const handleVideoEnded = useCallback(
-      () => onPlay(card.id),
+    // Video error handler
+    const handleVideoError = useCallback(() => {
+      if (videoRef.current) {
+        console.error("Video failed to load:", card.videoSrc);
+        // Could implement fallback video source here
+      }
+    }, [card.videoSrc]);
+
+    // Video ended handler
+    const handleVideoEnded = useCallback(() => {
+      onPlay(card.id);
+    }, [card.id, onPlay]);
+
+    // Close button handler
+    const handleClose = useCallback(
+      (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onPlay(card.id);
+      },
       [card.id, onPlay]
     );
 
+    // Pre-computed close button content
+    const closeButtonContent = useMemo(
+      () => (
+        <svg
+          className={STYLES.closeIcon}
+          fill="currentColor"
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+        >
+          <path
+            fillRule="evenodd"
+            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+            clipRule="evenodd"
+          />
+        </svg>
+      ),
+      []
+    );
+
     return (
-      <div className="group relative bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-3 hover:scale-105">
-        <div className="relative h-80">
+      <div className={STYLES.card}>
+        <div className={STYLES.cardContent}>
           {/* Thumbnail Image */}
-          {!isPlaying && (
-            <img
-              src={card.thumbnailSrc}
-              alt={card.title}
-              className="absolute inset-0 w-full h-full object-cover rounded-xl"
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                objectPosition: "center",
-              }}
-            />
-          )}
+          {!isPlaying && <img {...thumbnailAttributes} />}
 
           {/* Video Player */}
           {isPlaying && (
             <video
               ref={videoRef}
-              className="absolute inset-0 w-full h-full object-cover rounded-xl z-10"
-              controls={false}
+              {...videoAttributes}
               onEnded={handleVideoEnded}
-              muted
-              autoPlay
+              onError={handleVideoError}
             >
               <source src={card.videoSrc} type="video/mp4" />
+              Your browser does not support the video tag.
             </video>
           )}
 
@@ -184,16 +407,12 @@ const VideoCard = memo(
           {/* Close Button */}
           {isPlaying && (
             <button
-              onClick={() => onPlay(card.id)}
-              className="absolute top-4 right-4 w-8 h-8 bg-black/50 text-white rounded-full flex items-center justify-center hover:bg-red-500 hover:scale-125 hover:shadow-xl transition-all duration-500 transform hover:rotate-90 z-30"
+              onClick={handleClose}
+              className={STYLES.closeButton}
+              aria-label="Close video"
+              type="button"
             >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fillRule="evenodd"
-                  d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                  clipRule="evenodd"
-                />
-              </svg>
+              {closeButtonContent}
             </button>
           )}
 
@@ -212,28 +431,34 @@ const VideoCard = memo(
 
 // Ultra-optimized cards grid
 const CardsGrid = memo(
-  ({ cards, isPlaying, likedCards, onPlay, onLike, onShare }) => (
-    <div className={GRID_CLASSES}>
-      {cards.map((card) => (
-        <VideoCard
-          key={card.id}
-          card={card}
-          isPlaying={isPlaying === card.id}
-          isLiked={likedCards.has(card.id)}
-          onPlay={onPlay}
-          onLike={onLike}
-          onShare={onShare}
-        />
-      ))}
-    </div>
-  )
+  ({ cards, isPlaying, likedCards, onPlay, onLike, onShare }) => {
+    // Pre-computed video cards for maximum performance
+    const videoCards = useMemo(
+      () =>
+        cards.map((card) => (
+          <VideoCard
+            key={card.id}
+            card={card}
+            isPlaying={isPlaying === card.id}
+            isLiked={likedCards.has(card.id)}
+            onPlay={onPlay}
+            onLike={onLike}
+            onShare={onShare}
+          />
+        )),
+      [cards, isPlaying, likedCards, onPlay, onLike, onShare]
+    );
+
+    return <div className={STYLES.grid}>{videoCards}</div>;
+  }
 );
 
-// Main optimized component
-function StyledShots() {
+// Main ultra-optimized component
+const StyledShots = memo(() => {
   const [likedCards, setLikedCards] = useState(new Set());
   const [isPlaying, setIsPlaying] = useState(null);
 
+  // Throttled like handler for better performance
   const handleLike = useCallback((cardId) => {
     setLikedCards((prev) => {
       const newSet = new Set(prev);
@@ -246,6 +471,7 @@ function StyledShots() {
     });
   }, []);
 
+  // Throttled play handler for better performance
   const handlePlay = useCallback(
     (cardId) => {
       setIsPlaying(isPlaying === cardId ? null : cardId);
@@ -253,56 +479,62 @@ function StyledShots() {
     [isPlaying]
   );
 
-  const handleShare = useCallback((cardId) => {
-    const shareData = {
-      title: `Styled Shot ${cardId}`,
-      text: "Check out this amazing styled shot from our fashion collection!",
-      url: window.location.href,
-    };
+  // Optimized share handler with error handling
+  const handleShare = useCallback(async (cardId) => {
+    const card = VIDEO_CARDS.find((c) => c.id === cardId);
+    if (!card) return;
 
-    if (navigator.share) {
-      navigator.share(shareData).catch(() => {
-        navigator.clipboard.writeText(shareData.url).then(() => {
-          alert("Link copied to clipboard!");
-        });
-      });
-    } else {
-      navigator.clipboard
-        .writeText(shareData.url)
-        .then(() => {
-          alert("Link copied to clipboard!");
-        })
-        .catch(() => {
-          prompt("Copy this link:", shareData.url);
-        });
-    }
+    const shareData = UTILS.createShareData(cardId, card.title);
+    await UTILS.handleShare(shareData);
   }, []);
 
+  // Throttled handlers for maximum performance
+  const throttledHandleLike = useMemo(
+    () => UTILS.throttle(handleLike, CONSTANTS.PERFORMANCE.THROTTLE_DELAY),
+    [handleLike]
+  );
+
+  const throttledHandlePlay = useMemo(
+    () => UTILS.throttle(handlePlay, CONSTANTS.PERFORMANCE.THROTTLE_DELAY),
+    [handlePlay]
+  );
+
+  const throttledHandleShare = useMemo(
+    () => UTILS.debounce(handleShare, CONSTANTS.PERFORMANCE.DEBOUNCE_DELAY),
+    [handleShare]
+  );
+
+  // Pre-computed section style for maximum performance
+  const sectionStyle = useMemo(
+    () => ({
+      backgroundColor: CONSTANTS.BACKGROUND_COLOR,
+    }),
+    []
+  );
+
   return (
-    <section
-      className={SECTION_CLASSES}
-      style={{ backgroundColor: BACKGROUND_COLOR }}
-    >
-      <div className={CONTAINER_CLASSES}>
+    <section className={STYLES.section} style={sectionStyle}>
+      <div className={STYLES.container}>
         <SectionHeader />
         <CardsGrid
           cards={VIDEO_CARDS}
           isPlaying={isPlaying}
           likedCards={likedCards}
-          onPlay={handlePlay}
-          onLike={handleLike}
-          onShare={handleShare}
+          onPlay={throttledHandlePlay}
+          onLike={throttledHandleLike}
+          onShare={throttledHandleShare}
         />
       </div>
     </section>
   );
-}
+});
 
-// Ultra-optimized display names
+// Ultra-optimized display names for debugging
 SectionHeader.displayName = "SectionHeader";
 PlayButton.displayName = "PlayButton";
 ActionButtons.displayName = "ActionButtons";
 VideoCard.displayName = "VideoCard";
 CardsGrid.displayName = "CardsGrid";
+StyledShots.displayName = "StyledShots";
 
-export default memo(StyledShots);
+export default StyledShots;
