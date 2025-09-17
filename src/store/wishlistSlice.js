@@ -99,11 +99,6 @@ const wishlistSlice = createSlice({
         });
 
         state.lastUpdated = new Date().toISOString();
-
-        // Save to localStorage
-        if (typeof window !== "undefined") {
-          localStorage.setItem("wishlist", JSON.stringify(state.items));
-        }
       }
     },
 
@@ -111,11 +106,6 @@ const wishlistSlice = createSlice({
       const productId = action.payload;
       state.items = state.items.filter((item) => item.id !== productId);
       state.lastUpdated = new Date().toISOString();
-
-      // Save to localStorage
-      if (typeof window !== "undefined") {
-        localStorage.setItem("wishlist", JSON.stringify(state.items));
-      }
     },
 
     toggleWishlist: (state, action) => {
@@ -137,31 +127,16 @@ const wishlistSlice = createSlice({
       }
 
       state.lastUpdated = new Date().toISOString();
-
-      // Save to localStorage
-      if (typeof window !== "undefined") {
-        localStorage.setItem("wishlist", JSON.stringify(state.items));
-      }
     },
 
     clearWishlist: (state) => {
       state.items = [];
       state.lastUpdated = new Date().toISOString();
-
-      // Save to localStorage
-      if (typeof window !== "undefined") {
-        localStorage.setItem("wishlist", JSON.stringify(state.items));
-      }
     },
 
     setWishlistItems: (state, action) => {
       state.items = action.payload;
       state.lastUpdated = new Date().toISOString();
-
-      // Save to localStorage
-      if (typeof window !== "undefined") {
-        localStorage.setItem("wishlist", JSON.stringify(state.items));
-      }
     },
 
     loadWishlistFromStorage: (state) => {

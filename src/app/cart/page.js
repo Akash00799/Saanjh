@@ -1,16 +1,20 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import { removeItem, setQuantity, clearCart, addItem } from "@/store/cartSlice";
+import { useCart, useProfile } from "@/hooks/useRedux";
 import Button from "@/components/Button";
 import Image from "next/image";
 import Link from "next/link";
 
 export default function CartPage() {
-  const dispatch = useDispatch();
-  const cartItems = useSelector((s) => s.cart.items);
-  const profileCoupons = useSelector((s) => s.profile.coupons);
+  const {
+    cartItems,
+    removeFromCart,
+    updateQuantity,
+    clearCartItems,
+    cartTotal,
+  } = useCart();
+  const { coupons: profileCoupons } = useProfile();
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponCode, setCouponCode] = useState("");
   const [showCouponModal, setShowCouponModal] = useState(false);
@@ -79,21 +83,26 @@ export default function CartPage() {
   const finalTotal = totalBeforeDiscount - productDiscount;
   const totalSavings = productDiscount + (originalDeliveryFee - deliveryFee);
 
-  const handleQuantityChange = (itemId, newQuantity) => {
+  const handleQuantityChange = (
+    itemId,
+    newQuantity,
+    selectedSize,
+    selectedColor
+  ) => {
     if (newQuantity < 1) {
       setShowDeleteConfirm(itemId);
     } else {
-      dispatch(setQuantity({ id: itemId, quantity: newQuantity }));
+      updateQuantity(itemId, newQuantity, selectedSize, selectedColor);
     }
   };
 
-  const handleRemoveItem = (itemId) => {
-    dispatch(removeItem(itemId));
+  const handleRemoveItem = (itemId, selectedSize, selectedColor) => {
+    removeFromCart(itemId, selectedSize, selectedColor);
     setShowDeleteConfirm(null);
   };
 
-  const handleConfirmDelete = (itemId) => {
-    dispatch(removeItem(itemId));
+  const handleConfirmDelete = (itemId, selectedSize, selectedColor) => {
+    removeFromCart(itemId, selectedSize, selectedColor);
     setShowDeleteConfirm(null);
   };
 
@@ -120,7 +129,7 @@ export default function CartPage() {
 
   const handleClearCart = () => {
     if (window.confirm("Are you sure you want to clear your cart?")) {
-      dispatch(clearCart());
+      clearCartItems();
     }
   };
 

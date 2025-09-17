@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback, memo } from "react";
-import { useDispatch } from "react-redux";
-import { addItem } from "@/store/cartSlice";
+import { useCart } from "@/hooks/useRedux";
 
 // Pre-computed constants for maximum performance
 const CONSTANTS = {
@@ -259,7 +258,7 @@ const ProductInfo = memo(
     className = "",
     ...props
   }) => {
-    const dispatch = useDispatch();
+    const { addToCart } = useCart();
 
     // State management
     const [selectedColor, setSelectedColor] = useState(0);
@@ -311,10 +310,10 @@ const ProductInfo = memo(
       if (onAddToCart) {
         onAddToCart(cartItem);
       } else {
-        dispatch(addItem(cartItem));
+        addToCart(cartItem);
       }
     }, [
-      dispatch,
+      addToCart,
       product,
       quantity,
       selectedColor,

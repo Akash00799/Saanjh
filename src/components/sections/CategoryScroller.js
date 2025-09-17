@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useSelector } from "react-redux";
+import { useProducts } from "@/hooks/useRedux";
 
 // Simple color combinations for categories
 const categoryColors = [
@@ -76,7 +76,7 @@ export default function CategoryScroller() {
   const itemsPerPage = 5;
 
   // Get products from Redux store
-  const products = useSelector((state) => state.products.list);
+  const { products } = useProducts();
 
   // Extract categories from products
   const categories = useMemo(() => extractCategories(products), [products]);

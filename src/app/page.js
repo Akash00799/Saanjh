@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, Suspense, lazy, useState } from "react";
-import { useDispatch } from "react-redux";
-import { setProducts } from "@/store/productsSlice";
+import { useProducts, useWishlist } from "@/hooks/useRedux";
 import { MOCK_PRODUCTS } from "@/data/products";
 
 // Critical components (above the fold) - load immediately
@@ -68,12 +67,17 @@ const ErrorBoundary = ({ children, fallback }) => {
 };
 
 export default function Home() {
-  const dispatch = useDispatch();
+  const { setProducts, products, status } = useProducts();
+  const { fetchWishlist } = useWishlist();
 
   // Initialize Redux store with all products data on app load
   useEffect(() => {
-    dispatch(setProducts(MOCK_PRODUCTS));
-  }, [dispatch]);
+    if (!products || products.length === 0) {
+      setProducts(MOCK_PRODUCTS);
+    }
+    // Initialize wishlist from localStorage
+    fetchWishlist();
+  }, [setProducts, products, fetchWishlist]);
 
   // Performance monitoring
   useEffect(() => {

@@ -10,9 +10,7 @@ import {
   memo,
 } from "react";
 import { useSearchParams } from "next/navigation";
-import { useDispatch, useSelector } from "react-redux";
-import { setProducts } from "@/store/productsSlice";
-import { addItem } from "@/store/cartSlice";
+import { useProducts, useCart, useWishlist } from "@/hooks/useRedux";
 import { MOCK_PRODUCTS } from "@/data/products";
 import ProductGrid from "@/components/ProductGrid";
 import ProductFilters from "@/components/ProductFilters";
@@ -237,16 +235,15 @@ const INLINE_STYLES = {
 
 // Highly optimized ProductsPageContent component
 const ProductsPageContent = memo(() => {
-  const dispatch = useDispatch();
   const searchParams = useSearchParams();
-  const products = useSelector((s) => s.products.list);
+  const { products, setProducts, status: productsStatus } = useProducts();
+  const { addToCart } = useCart();
+  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
+
   const [filters, setFilters] = useState(CONSTANTS.DEFAULT_FILTERS);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [viewMode, setViewMode] = useState(CONSTANTS.DEFAULT_VIEW_MODE);
   const [sortBy, setSortBy] = useState(CONSTANTS.DEFAULT_SORT_BY);
-  const [wishlistItems, setWishlistItems] = useState(
-    CONSTANTS.INITIAL_WISHLIST
-  );
   const initializedRef = useRef(CONSTANTS.REDUX_INITIALIZED);
 
   // Get search query and category from URL
@@ -255,58 +252,39 @@ const ProductsPageContent = memo(() => {
 
   // Initialize Redux store with products data - runs only once
   useEffect(() => {
-    if (!initializedRef.current && !products?.length) {
-      dispatch(setProducts(MOCK_PRODUCTS));
+    if (!initializedRef.current && (!products || products.length === 0)) {
+      setProducts(MOCK_PRODUCTS);
       initializedRef.current = true;
     }
-  }, [dispatch, products?.length]);
+  }, [setProducts, products]);
 
-  // Load wishlist from localStorage - runs only once
-  useEffect(() => {
-    const savedWishlist = UTILS.loadWishlist();
-    setWishlistItems(savedWishlist);
-  }, []);
-
-  // Pre-computed wishlist utilities for maximum performance
-  const wishlistUtils = useMemo(
-    () => ({
-      toggle: (prev, productId) => {
-        return prev.includes(productId)
-          ? prev.filter((id) => id !== productId)
-          : [...prev, productId];
-      },
-      save: (wishlist) => {
-        UTILS.saveWishlist(wishlist);
-        window.dispatchEvent(new CustomEvent(CONSTANTS.WISHLIST_EVENT));
-      },
-    }),
-    []
-  );
-
-  // Highly optimized wishlist functions with useCallback
+  // Optimized wishlist functions with useCallback
   const toggleWishlist = useCallback(
     (productId) => {
-      setWishlistItems((prev) => {
-        const updatedWishlist = wishlistUtils.toggle(prev, productId);
-        wishlistUtils.save(updatedWishlist);
-        return updatedWishlist;
-      });
+      const product = products.find((p) => p.id === productId);
+      if (product) {
+        if (isInWishlist(productId)) {
+          removeFromWishlist(productId);
+        } else {
+          addToWishlist(product);
+        }
+      }
     },
-    [wishlistUtils]
+    [products, isInWishlist, removeFromWishlist, addToWishlist]
   );
 
-  const isInWishlist = useCallback(
-    (productId) => wishlistItems.includes(productId),
-    [wishlistItems]
+  const isInWishlistValue = useCallback(
+    (productId) => isInWishlist(productId),
+    [isInWishlist]
   );
 
   // Highly optimized add to cart function with useCallback
   const handleAddToCart = useCallback(
     (product) => {
       const cartItem = UTILS.createCartItem(product);
-      dispatch(addItem(cartItem));
+      addToCart(cartItem);
     },
-    [dispatch]
+    [addToCart]
   );
 
   // Pre-computed filter utilities for maximum performance
@@ -430,7 +408,7 @@ const ProductsPageContent = memo(() => {
               viewMode={viewMode}
               onAddToCart={handleAddToCart}
               onToggleWishlist={toggleWishlist}
-              isInWishlist={isInWishlist}
+              isInWishlist={isInWishlistValue}
               showShare={true}
               showDiscount={true}
             />

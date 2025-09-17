@@ -1,60 +1,41 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import { setProducts } from "@/store/productsSlice";
+import { useProducts, useWishlist } from "@/hooks/useRedux";
 import { MOCK_PRODUCTS } from "@/data/products";
 import Image from "next/image";
 import Link from "next/link";
 import Button from "@/components/Button";
 
 export default function WishlistPage() {
-  const dispatch = useDispatch();
-  const products = useSelector((state) => state.products.list);
-  const [wishlistItems, setWishlistItems] = useState([]);
+  const { products, setProducts } = useProducts();
+  const {
+    wishlistItems,
+    removeFromWishlist,
+    clearWishlist: clearWishlistItems,
+  } = useWishlist();
   const [isLoading, setIsLoading] = useState(true);
 
   // Load products and wishlist from localStorage on component mount
   useEffect(() => {
     // Load products if not already loaded
     if (!products || products.length === 0) {
-      dispatch(setProducts(MOCK_PRODUCTS));
-    }
-
-    // Load wishlist from localStorage
-    const savedWishlist = localStorage.getItem("wishlist");
-    if (savedWishlist) {
-      try {
-        setWishlistItems(JSON.parse(savedWishlist));
-      } catch (error) {
-        console.error("Error parsing wishlist from localStorage:", error);
-        setWishlistItems([]);
-      }
+      setProducts(MOCK_PRODUCTS);
     }
     setIsLoading(false);
-  }, [dispatch, products]);
+  }, [setProducts, products]);
 
   // Get wishlist products - only filter when products are loaded
   const wishlistProducts =
     products && products.length > 0
-      ? products.filter((product) => wishlistItems.includes(product.id))
+      ? products.filter((product) =>
+          wishlistItems.some((item) => item.id === product.id)
+        )
       : [];
-
-  // Remove from wishlist function
-  const removeFromWishlist = (productId) => {
-    const updatedWishlist = wishlistItems.filter((id) => id !== productId);
-    setWishlistItems(updatedWishlist);
-    localStorage.setItem("wishlist", JSON.stringify(updatedWishlist));
-    // Dispatch custom event to update navbar
-    window.dispatchEvent(new CustomEvent("wishlistUpdated"));
-  };
 
   // Clear all wishlist
   const clearWishlist = () => {
-    setWishlistItems([]);
-    localStorage.removeItem("wishlist");
-    // Dispatch custom event to update navbar
-    window.dispatchEvent(new CustomEvent("wishlistUpdated"));
+    clearWishlistItems();
   };
 
   const renderStars = (rating) => {

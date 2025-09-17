@@ -10,8 +10,7 @@ import {
   Suspense,
   use,
 } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { addItem } from "@/store/cartSlice";
+import { useCart, useWishlist } from "@/hooks/useRedux";
 import { useProduct } from "@/hooks/useProducts";
 import Link from "next/link";
 import Image from "next/image";
@@ -94,7 +93,8 @@ ErrorBoundary.displayName = "ErrorBoundary";
 function ProductDetailPage({ params }) {
   const resolvedParams = use(params);
   const { id } = resolvedParams || {};
-  const dispatch = useDispatch();
+  const { addToCart } = useCart();
+  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
   const { product, isLoading, notFound } = useProduct(id);
 
   // Client-side state management with hydration safety
@@ -166,19 +166,32 @@ function ProductDetailPage({ params }) {
 
   // Optimized event handlers
   const handleAddToCart = useCallback(() => {
-    dispatch(
-      addItem({
-        ...product,
-        quantity,
-        selectedColor: productColors[selectedColor]?.name,
-        selectedSize: selectedSize,
-      })
-    );
-  }, [dispatch, product, quantity, selectedColor, selectedSize, productColors]);
+    addToCart({
+      ...product,
+      quantity,
+      selectedColor: productColors[selectedColor]?.name,
+      selectedSize: selectedSize,
+    });
+  }, [
+    addToCart,
+    product,
+    quantity,
+    selectedColor,
+    selectedSize,
+    productColors,
+  ]);
 
   const handleQuantityChange = useCallback((newQuantity) => {
     setQuantity(Math.max(1, Math.min(99, newQuantity)));
   }, []);
+
+  const handleToggleWishlist = useCallback(() => {
+    if (isInWishlist(product.id)) {
+      removeFromWishlist(product.id);
+    } else {
+      addToWishlist(product);
+    }
+  }, [isInWishlist, removeFromWishlist, addToWishlist, product]);
 
   const handleTabChange = useCallback((tab) => {
     setActiveTab(tab);

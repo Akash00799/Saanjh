@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, memo } from "react";
 import { useRouter } from "next/navigation";
-import { useSelector } from "react-redux";
+import { useProducts } from "@/hooks/useRedux";
 import Image from "next/image";
 
 // Search Modal Component
@@ -11,7 +11,7 @@ const SearchModal = memo(({ isOpen, onClose }) => {
   const [searchResults, setSearchResults] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  const products = useSelector((state) => state.products.list);
+  const { products } = useProducts();
 
   // Search function
   const performSearch = useCallback(

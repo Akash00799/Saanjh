@@ -1,11 +1,10 @@
 "use client";
 
-import { useSelector } from "react-redux";
+import { useCart } from "@/hooks/useRedux";
 import Button from "@/components/Button";
 
 export default function CheckoutPage() {
-  const items = useSelector((s) => s.cart.items);
-  const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  const { cartItems: items, cartTotal: total } = useCart();
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">

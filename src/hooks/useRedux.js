@@ -8,7 +8,8 @@ import {
   clearCart,
   syncCartToServer,
   addItemToServer,
-
+} from "@/store/cartSlice";
+import {
   // Products actions
   fetchProducts,
   fetchProductById,
@@ -16,7 +17,8 @@ import {
   setProducts,
   setFilters,
   clearSearchResults,
-
+} from "@/store/productsSlice";
+import {
   // Wishlist actions
   addToWishlist,
   removeFromWishlist,
@@ -25,7 +27,8 @@ import {
   fetchWishlist,
   addToWishlistServer,
   removeFromWishlistServer,
-
+} from "@/store/wishlistSlice";
+import {
   // Profile actions
   updateProfile,
   addAddress,
@@ -35,20 +38,59 @@ import {
   fetchUserProfile,
   updateUserProfile,
   fetchUserOrders,
-} from "@/store";
+} from "@/store/profileSlice";
+import {
+  // Selectors
+  selectCartItems,
+  selectCartCount,
+  selectCartTotal,
+  selectCartStatus,
+  selectCartError,
+  selectCartLastUpdated,
+  selectCartIsSyncing,
+  selectCartSubtotal,
+  selectCartTax,
+  selectCartGrandTotal,
+  selectProducts,
+  selectCurrentProduct,
+  selectSearchResults,
+  selectProductsStatus,
+  selectProductsError,
+  selectProductsFilters,
+  selectProductsPagination,
+  selectWishlistItems,
+  selectWishlistCount,
+  selectIsInWishlist,
+  selectWishlistStatus,
+  selectWishlistError,
+  selectWishlistLastUpdated,
+  selectWishlistIsSyncing,
+  selectUser,
+  selectAddresses,
+  selectDefaultAddress,
+  selectOrders,
+  selectCoupons,
+  selectTransactions,
+  selectProfileWishlist,
+  selectProfileLoading,
+  selectProfileError,
+  selectAppStatus,
+  selectAppErrors,
+} from "@/store/selectors";
 
 // Cart Hook
 export const useCart = () => {
   const dispatch = useDispatch();
-  const cartItems = useSelector((state) => state.cart.items);
-  const cartStatus = useSelector((state) => state.cart.status);
-  const cartError = useSelector((state) => state.cart.error);
-  const cartCount = useSelector((state) =>
-    state.cart.items.reduce((sum, item) => sum + item.quantity, 0)
-  );
-  const cartTotal = useSelector((state) =>
-    state.cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0)
-  );
+  const cartItems = useSelector(selectCartItems);
+  const cartCount = useSelector(selectCartCount);
+  const cartTotal = useSelector(selectCartTotal);
+  const cartSubtotal = useSelector(selectCartSubtotal);
+  const cartTax = useSelector(selectCartTax);
+  const cartGrandTotal = useSelector(selectCartGrandTotal);
+  const cartStatus = useSelector(selectCartStatus);
+  const cartError = useSelector(selectCartError);
+  const cartLastUpdated = useSelector(selectCartLastUpdated);
+  const cartIsSyncing = useSelector(selectCartIsSyncing);
 
   const addToCart = useCallback(
     (product) => {
@@ -93,8 +135,13 @@ export const useCart = () => {
     cartItems,
     cartCount,
     cartTotal,
+    cartSubtotal,
+    cartTax,
+    cartGrandTotal,
     cartStatus,
     cartError,
+    cartLastUpdated,
+    cartIsSyncing,
     addToCart,
     removeFromCart,
     updateQuantity,
@@ -107,13 +154,13 @@ export const useCart = () => {
 // Products Hook
 export const useProducts = () => {
   const dispatch = useDispatch();
-  const products = useSelector((state) => state.products.list);
-  const currentProduct = useSelector((state) => state.products.currentProduct);
-  const searchResults = useSelector((state) => state.products.searchResults);
-  const status = useSelector((state) => state.products.status);
-  const error = useSelector((state) => state.products.error);
-  const filters = useSelector((state) => state.products.filters);
-  const pagination = useSelector((state) => state.products.pagination);
+  const products = useSelector(selectProducts);
+  const currentProduct = useSelector(selectCurrentProduct);
+  const searchResults = useSelector(selectSearchResults);
+  const status = useSelector(selectProductsStatus);
+  const error = useSelector(selectProductsError);
+  const filters = useSelector(selectProductsFilters);
+  const pagination = useSelector(selectProductsPagination);
 
   const fetchProductsData = useCallback(
     (filters = {}) => {
@@ -174,10 +221,12 @@ export const useProducts = () => {
 // Wishlist Hook
 export const useWishlist = () => {
   const dispatch = useDispatch();
-  const wishlistItems = useSelector((state) => state.wishlist.items);
-  const status = useSelector((state) => state.wishlist.status);
-  const error = useSelector((state) => state.wishlist.error);
-  const count = useSelector((state) => state.wishlist.items.length);
+  const wishlistItems = useSelector(selectWishlistItems);
+  const count = useSelector(selectWishlistCount);
+  const status = useSelector(selectWishlistStatus);
+  const error = useSelector(selectWishlistError);
+  const lastUpdated = useSelector(selectWishlistLastUpdated);
+  const isSyncing = useSelector(selectWishlistIsSyncing);
 
   const addToWishlistData = useCallback(
     (product) => {
@@ -197,11 +246,12 @@ export const useWishlist = () => {
 
   const toggleWishlistData = useCallback(
     (product) => {
-      dispatch(toggleWishlist(product));
       const isInWishlist = wishlistItems.some((item) => item.id === product.id);
       if (isInWishlist) {
+        dispatch(removeFromWishlist(product.id));
         dispatch(removeFromWishlistServer(product.id));
       } else {
+        dispatch(addToWishlist(product));
         dispatch(addToWishlistServer(product.id));
       }
     },
@@ -228,6 +278,8 @@ export const useWishlist = () => {
     count,
     status,
     error,
+    lastUpdated,
+    isSyncing,
     addToWishlist: addToWishlistData,
     removeFromWishlist: removeFromWishlistData,
     toggleWishlist: toggleWishlistData,
@@ -240,13 +292,13 @@ export const useWishlist = () => {
 // Profile Hook
 export const useProfile = () => {
   const dispatch = useDispatch();
-  const user = useSelector((state) => state.profile.user);
-  const addresses = useSelector((state) => state.profile.addresses);
-  const orders = useSelector((state) => state.profile.orders);
-  const coupons = useSelector((state) => state.profile.coupons);
-  const transactions = useSelector((state) => state.profile.transactions);
-  const isLoading = useSelector((state) => state.profile.isLoading);
-  const error = useSelector((state) => state.profile.error);
+  const user = useSelector(selectUser);
+  const addresses = useSelector(selectAddresses);
+  const orders = useSelector(selectOrders);
+  const coupons = useSelector(selectCoupons);
+  const transactions = useSelector(selectTransactions);
+  const isLoading = useSelector(selectProfileLoading);
+  const error = useSelector(selectProfileError);
 
   const updateProfileData = useCallback(
     (updates) => {
@@ -325,19 +377,8 @@ export const useApp = () => {
   const wishlist = useWishlist();
   const profile = useProfile();
 
-  const appStatus = useSelector((state) => ({
-    cart: state.cart.status,
-    products: state.products.status,
-    wishlist: state.wishlist.status,
-    profile: state.profile.isLoading ? "loading" : "idle",
-  }));
-
-  const appErrors = useSelector((state) => ({
-    cart: state.cart.error,
-    products: state.products.error,
-    wishlist: state.wishlist.error,
-    profile: state.profile.error,
-  }));
+  const appStatus = useSelector(selectAppStatus);
+  const appErrors = useSelector(selectAppErrors);
 
   return {
     cart,

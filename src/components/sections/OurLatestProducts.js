@@ -1,9 +1,7 @@
 "use client";
 
 import { useState, useEffect, memo, useCallback, useMemo, useRef } from "react";
-import { useDispatch } from "react-redux";
-import { setProducts } from "@/store/productsSlice";
-import { addItem } from "@/store/cartSlice";
+import { useProducts, useCart, useWishlist } from "@/hooks/useRedux";
 import { MOCK_PRODUCTS } from "@/data/products";
 import ProductCard from "@/components/ProductCard";
 
@@ -64,8 +62,9 @@ const WISHLIST_UTILS = {
 
 // Main highly optimized component
 function OurLatestProducts() {
-  const dispatch = useDispatch();
-  const [wishlistItems, setWishlistItems] = useState([]);
+  const { setProducts } = useProducts();
+  const { addToCart } = useCart();
+  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
   const initializedRef = useRef(false);
 
   // Pre-computed products data for maximum performance
@@ -74,28 +73,24 @@ function OurLatestProducts() {
   // Initialize Redux store with products data - runs only once
   useEffect(() => {
     if (!initializedRef.current) {
-      dispatch(setProducts(MOCK_PRODUCTS));
+      setProducts(MOCK_PRODUCTS);
       initializedRef.current = true;
     }
-  }, [dispatch]);
-
-  // Load wishlist from localStorage - runs only once
-  useEffect(() => {
-    setWishlistItems(WISHLIST_UTILS.load());
-  }, []);
+  }, [setProducts]);
 
   // Highly optimized wishlist functions with useCallback
-  const toggleWishlist = useCallback((productId) => {
-    setWishlistItems((prev) => {
-      const updatedWishlist = WISHLIST_UTILS.toggle(prev, productId);
-      WISHLIST_UTILS.save(updatedWishlist);
-      return updatedWishlist;
-    });
-  }, []);
-
-  const isInWishlist = useCallback(
-    (productId) => wishlistItems.includes(productId),
-    [wishlistItems]
+  const toggleWishlist = useCallback(
+    (productId) => {
+      const product = products.find((p) => p.id === productId);
+      if (product) {
+        if (isInWishlist(productId)) {
+          removeFromWishlist(productId);
+        } else {
+          addToWishlist(product);
+        }
+      }
+    },
+    [products, isInWishlist, removeFromWishlist, addToWishlist]
   );
 
   // Highly optimized add to cart function with useCallback
@@ -107,9 +102,9 @@ function OurLatestProducts() {
         quantity: CONSTANTS.DEFAULT_QUANTITY,
         cartItemId: `${product.id}-${CONSTANTS.DEFAULT_SIZE}`,
       };
-      dispatch(addItem(cartItem));
+      addToCart(cartItem);
     },
-    [dispatch]
+    [addToCart]
   );
 
   // Pre-computed section style for maximum performance

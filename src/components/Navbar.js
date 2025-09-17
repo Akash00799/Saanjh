@@ -3,8 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useSelector } from "react-redux";
-import { selectCartCount } from "@/store/selectors";
+import { useCart, useWishlist } from "@/hooks/useRedux";
 import {
   useState,
   useEffect,
@@ -35,62 +34,7 @@ import {
   Favorite,
 } from "@mui/icons-material";
 
-// Optimized localStorage hook with throttling
-const useOptimizedLocalStorage = (key, defaultValue) => {
-  const [value, setValue] = useState(defaultValue);
-  const [isHydrated, setIsHydrated] = useState(false);
-  const timeoutRef = useRef(null);
-
-  const setStoredValue = useCallback(
-    (newValue) => {
-      setValue(newValue);
-
-      // Debounced localStorage writes for better performance
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-
-      timeoutRef.current = setTimeout(() => {
-        try {
-          localStorage.setItem(key, JSON.stringify(newValue));
-        } catch (error) {
-          console.warn(
-            `Error setting localStorage key &quot;${key}&quot;:`,
-            error
-          );
-        }
-      }, 50); // Reduced debounce time
-    },
-    [key]
-  );
-
-  useEffect(() => {
-    try {
-      const item = localStorage.getItem(key);
-      if (item) {
-        setValue(JSON.parse(item));
-      } else {
-        setValue(defaultValue);
-      }
-      setIsHydrated(true);
-    } catch (error) {
-      console.warn(`Error reading localStorage key &quot;${key}&quot;:`, error);
-      setValue(defaultValue);
-      setIsHydrated(true);
-    }
-  }, [key]);
-
-  // Cleanup timeout on unmount
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-    };
-  }, []);
-
-  return [value, setStoredValue, isHydrated];
-};
+// Redux hooks handle all state management now
 
 // Static SVG props for better performance
 const SVG_PROPS = {
@@ -916,56 +860,10 @@ const usePerformanceMonitor = () => {
 const Navbar = memo(() => {
   const performanceData = usePerformanceMonitor();
 
-  const count = useSelector(selectCartCount);
-  const [wishlistCount, setWishlistCount] = useState(0);
-  const [wishlistData, setWishlistData, isHydrated] = useOptimizedLocalStorage(
-    "wishlist",
-    []
-  );
+  const { cartCount: count } = useCart();
+  const { count: wishlistCount } = useWishlist();
 
-  // Optimized wishlist count calculation
-  const optimizedWishlistCount = useMemo(() => {
-    if (!isHydrated) return 0;
-    return Array.isArray(wishlistData) ? wishlistData.length : 0;
-  }, [wishlistData, isHydrated]);
-
-  // Update wishlist count when data changes
-  useEffect(() => {
-    setWishlistCount(optimizedWishlistCount);
-  }, [optimizedWishlistCount]);
-
-  // Optimized event listeners with throttling and passive listeners
-  useEffect(() => {
-    let timeoutId;
-    const throttledUpdate = () => {
-      clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => {
-        // Force re-read from localStorage for cross-tab updates
-        try {
-          const savedWishlist = localStorage.getItem("wishlist");
-          if (savedWishlist) {
-            const wishlistItems = JSON.parse(savedWishlist);
-            setWishlistCount(
-              Array.isArray(wishlistItems) ? wishlistItems.length : 0
-            );
-          }
-        } catch (error) {
-          console.warn("Error parsing wishlist:", error);
-        }
-      }, 100);
-    };
-
-    window.addEventListener("storage", throttledUpdate, { passive: true });
-    window.addEventListener("wishlistUpdated", throttledUpdate, {
-      passive: true,
-    });
-
-    return () => {
-      clearTimeout(timeoutId);
-      window.removeEventListener("storage", throttledUpdate);
-      window.removeEventListener("wishlistUpdated", throttledUpdate);
-    };
-  }, []);
+  // Redux hooks handle all state management now
 
   // Memoized styles and classes for better performance
   const headerStyles = useMemo(
