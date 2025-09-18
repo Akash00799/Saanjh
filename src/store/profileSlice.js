@@ -46,6 +46,7 @@ const initialState = {
     email: "obo@gmail.com",
     contactNumber: "9012345678",
     name: "Shreya Sharma",
+    isLoggedIn: true, // Set to true for demo purposes
   },
   addresses: [
     {
@@ -120,6 +121,28 @@ const profileSlice = createSlice({
     // User Profile Actions
     updateProfile: (state, action) => {
       state.user = { ...state.user, ...action.payload };
+    },
+
+    // Authentication Actions
+    login: (state, action) => {
+      state.user = { ...state.user, ...action.payload, isLoggedIn: true };
+    },
+
+    logout: (state) => {
+      state.user = {
+        id: null,
+        firstName: "",
+        lastName: "",
+        email: "",
+        contactNumber: "",
+        name: "",
+        isLoggedIn: false,
+      };
+      state.addresses = [];
+      state.orders = [];
+      state.coupons = [];
+      state.transactions = [];
+      state.wishlist = [];
     },
 
     // Address Actions
@@ -269,6 +292,8 @@ const profileSlice = createSlice({
 
 export const {
   updateProfile,
+  login,
+  logout,
   addAddress,
   updateAddress,
   removeAddress,

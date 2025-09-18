@@ -1,6 +1,7 @@
 "use client";
 
 import Footer from "@/components/Footer";
+import ScrollArrow from "@/components/ScrollArrow";
 
 export default function OrderCancellationReturnPolicyPage() {
   return (
@@ -196,6 +197,9 @@ export default function OrderCancellationReturnPolicyPage() {
 
       {/* Footer Component */}
       <Footer />
+
+      {/* Scroll Arrow */}
+      <ScrollArrow />
     </div>
   );
 }

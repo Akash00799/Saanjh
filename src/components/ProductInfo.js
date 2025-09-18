@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useMemo, useCallback, memo } from "react";
-import { useCart } from "@/hooks/useRedux";
+import { useCart, useWishlist } from "@/hooks/useRedux";
+import Toast from "@/components/Toast";
+import DeliveryReturnInfo from "@/components/DeliveryReturnInfo";
 
 // Pre-computed constants for maximum performance
 const CONSTANTS = {
@@ -10,6 +12,11 @@ const CONSTANTS = {
   DEFAULT_QUANTITY: 1,
   RATING_STARS: 5,
   CURRENCY_SYMBOL: "₹",
+  SHARE_TEXT: "Check out this amazing product!",
+  CLIPBOARD_MESSAGE: "Product link copied to clipboard!",
+  WISHLIST_ADD_TITLE: "Add to wishlist",
+  WISHLIST_REMOVE_TITLE: "Remove from wishlist",
+  SHARE_TITLE: "Share product",
 };
 
 // Pre-computed styles for maximum performance
@@ -44,7 +51,7 @@ const STYLES = {
   checkIcon: "w-6 h-6 text-white",
   sizeSection: "mb-6",
   sizeTitle: "text-lg font-semibold text-gray-800 mb-4",
-  sizeGrid: "grid grid-cols-4 gap-3",
+  sizeGrid: "grid grid-cols-3 sm:grid-cols-5 gap-3",
   sizeButton:
     "px-4 py-3 text-center border-2 rounded-lg font-medium transition-all duration-200",
   sizeButtonSelected: "border-blue-500 bg-blue-50 text-blue-700",
@@ -57,18 +64,19 @@ const STYLES = {
   quantityButton:
     "w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors",
   quantityInput:
-    "w-16 text-center border border-gray-300 rounded-lg py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent",
+    "w-16 text-center border border-gray-300 rounded-lg py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
   actionButtons: "flex space-x-4 mb-6",
   addToCartButton:
-    "flex-1 bg-[#04465E] text-white py-4 px-6 rounded-lg font-semibold hover:bg-[#033a4f] transition-colors duration-200 flex items-center justify-center space-x-2",
+    "w-full bg-[#04465E] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#033a4f] transition-colors duration-200 flex items-center justify-center space-x-2",
   wishlistButton:
     "flex items-center space-x-2 text-red-600 hover:text-red-700 transition-colors",
   wishlistIcon: "w-5 h-5",
   wishlistText: "text-sm font-medium",
-  serviceInfo: "bg-gray-50 rounded-lg p-4",
-  serviceTitle: "text-sm font-semibold text-gray-800 mb-2",
-  serviceText: "text-gray-500 text-sm",
-  serviceLink: "underline cursor-pointer",
+  shareButton:
+    "flex items-center space-x-2 text-blue-600 hover:text-blue-700 transition-colors",
+  shareIcon: "w-5 h-5",
+  shareText: "text-sm font-medium",
+  actionButtonsContainer: "flex items-center space-x-6",
 };
 
 // Pre-computed utility functions for maximum performance
@@ -98,6 +106,36 @@ const UTILS = {
       CONSTANTS.MIN_QUANTITY,
       Math.min(CONSTANTS.MAX_QUANTITY, quantity)
     );
+  },
+
+  // Share product functionality
+  shareProduct: async (product, productUrl) => {
+    const shareData = {
+      title: product?.title || "Amazing Product",
+      text: CONSTANTS.SHARE_TEXT,
+      url: productUrl,
+    };
+
+    try {
+      if (navigator.share && navigator.canShare(shareData)) {
+        await navigator.share(shareData);
+        return { success: true, message: "Product shared successfully!" };
+      } else {
+        // Fallback to clipboard
+        await navigator.clipboard.writeText(productUrl);
+        return { success: true, message: CONSTANTS.CLIPBOARD_MESSAGE };
+      }
+    } catch (error) {
+      console.error("Error sharing product:", error);
+      // Fallback to clipboard
+      try {
+        await navigator.clipboard.writeText(productUrl);
+        return { success: true, message: CONSTANTS.CLIPBOARD_MESSAGE };
+      } catch (clipboardError) {
+        console.error("Error copying to clipboard:", clipboardError);
+        throw new Error("Failed to share product");
+      }
+    }
   },
 };
 
@@ -255,15 +293,28 @@ const ProductInfo = memo(
     product = {},
     onAddToCart = null,
     onAddToWishlist = null,
+    onRemoveFromWishlist = null,
+    isInWishlist = null,
+    productUrl = "",
     className = "",
     ...props
   }) => {
     const { addToCart } = useCart();
+    const {
+      addToWishlist: addToWishlistRedux,
+      removeFromWishlist: removeFromWishlistRedux,
+      isInWishlist: isInWishlistRedux,
+    } = useWishlist();
 
     // State management
     const [selectedColor, setSelectedColor] = useState(0);
     const [selectedSize, setSelectedSize] = useState("");
     const [quantity, setQuantity] = useState(CONSTANTS.DEFAULT_QUANTITY);
+    const [toast, setToast] = useState({
+      show: false,
+      message: "",
+      type: "success",
+    });
 
     // Pre-computed product data for maximum performance
     const productColors = useMemo(
@@ -283,7 +334,8 @@ const ProductInfo = memo(
           { id: 1, name: "S", available: true },
           { id: 2, name: "M", available: true },
           { id: 3, name: "L", available: true },
-          { id: 4, name: "XL", available: false },
+          { id: 4, name: "XL", available: true },
+          { id: 5, name: "XXL", available: true },
         ],
       [product?.sizes]
     );
@@ -322,11 +374,64 @@ const ProductInfo = memo(
       onAddToCart,
     ]);
 
-    const handleAddToWishlist = useCallback(() => {
-      if (onAddToWishlist) {
-        onAddToWishlist(product);
+    // Check if product is in wishlist
+    const isProductInWishlist = useMemo(() => {
+      if (isInWishlist) {
+        return isInWishlist(product.id);
       }
-    }, [onAddToWishlist, product]);
+      return isInWishlistRedux(product.id);
+    }, [isInWishlist, isInWishlistRedux, product.id]);
+
+    const handleToggleWishlist = useCallback(() => {
+      if (isProductInWishlist) {
+        if (onRemoveFromWishlist) {
+          onRemoveFromWishlist(product.id);
+        } else {
+          removeFromWishlistRedux(product.id);
+        }
+        setToast({
+          show: true,
+          message: "Removed from wishlist",
+          type: "info",
+        });
+      } else {
+        if (onAddToWishlist) {
+          onAddToWishlist(product);
+        } else {
+          addToWishlistRedux(product);
+        }
+        setToast({
+          show: true,
+          message: "Added to wishlist",
+          type: "success",
+        });
+      }
+    }, [
+      isProductInWishlist,
+      onAddToWishlist,
+      onRemoveFromWishlist,
+      addToWishlistRedux,
+      removeFromWishlistRedux,
+      product,
+    ]);
+
+    const handleShareProduct = useCallback(async () => {
+      const currentUrl = productUrl || window.location.href;
+      try {
+        const result = await UTILS.shareProduct(product, currentUrl);
+        setToast({
+          show: true,
+          message: result.message,
+          type: "success",
+        });
+      } catch (error) {
+        setToast({
+          show: true,
+          message: "Failed to share product",
+          type: "error",
+        });
+      }
+    }, [product, productUrl]);
 
     const handleQuantityChange = useCallback((newQuantity) => {
       setQuantity(UTILS.validateQuantity(newQuantity));
@@ -351,20 +456,194 @@ const ProductInfo = memo(
     }, [productSizes, selectedSize]);
 
     return (
-      <div className={`${STYLES.container} ${className}`} {...props}>
-        {/* Product Title */}
-        <h1 className={STYLES.title}>{product?.title || "Product Title"}</h1>
+      <>
+        <div className={`${STYLES.container} ${className}`} {...props}>
+          {/* Product Title */}
+          <h1 className={STYLES.title}>{product?.title || "Product Title"}</h1>
 
-        {/* Action Buttons */}
-        <div className={STYLES.actionButtons}>
+          {/* Action Buttons */}
+          <div className={STYLES.actionButtonsContainer}>
+            <button
+              onClick={handleToggleWishlist}
+              className={STYLES.wishlistButton}
+              aria-label={
+                isProductInWishlist
+                  ? CONSTANTS.WISHLIST_REMOVE_TITLE
+                  : CONSTANTS.WISHLIST_ADD_TITLE
+              }
+              type="button"
+            >
+              <svg
+                className={STYLES.wishlistIcon}
+                fill={isProductInWishlist ? "currentColor" : "none"}
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                />
+              </svg>
+              <span className={STYLES.wishlistText}>
+                {isProductInWishlist
+                  ? "Remove from Wishlist"
+                  : "Add to Wishlist"}
+              </span>
+            </button>
+
+            <button
+              onClick={handleShareProduct}
+              className={STYLES.shareButton}
+              aria-label={CONSTANTS.SHARE_TITLE}
+              type="button"
+            >
+              <svg
+                className={STYLES.shareIcon}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"
+                />
+              </svg>
+              <span className={STYLES.shareText}>Share</span>
+            </button>
+          </div>
+
+          {/* Product Description */}
+          <p className={STYLES.description}>
+            {product?.description || "Product description not available"}
+          </p>
+
+          {/* Separator Line */}
+          <div className={STYLES.separator}></div>
+
+          {/* Price and Rating Section */}
+          <div className={STYLES.priceSection}>
+            {/* Price Section */}
+            <div className={STYLES.priceContainer}>
+              <span className={STYLES.currentPrice}>
+                {UTILS.formatPrice(product?.price)}
+              </span>
+              <div className={STYLES.priceDetails}>
+                {product?.originalPrice && (
+                  <span className={STYLES.originalPrice}>
+                    {UTILS.formatPrice(product?.originalPrice)}
+                  </span>
+                )}
+                {discountPercentage > 0 && (
+                  <span className={STYLES.discount}>
+                    {discountPercentage}% OFF
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Rating Section */}
+            <div className={STYLES.ratingSection}>
+              <div className={STYLES.ratingBadge}>
+                <svg
+                  className={STYLES.ratingIcon}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
+                  />
+                </svg>
+                <span className={STYLES.ratingText}>
+                  {product?.rating || "0.0"}
+                </span>
+              </div>
+
+              <div className={STYLES.reviewBadge}>
+                <svg
+                  className={STYLES.reviewIcon}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                  />
+                </svg>
+                <span className={STYLES.reviewText}>
+                  {product?.reviewCount || 0} Reviews
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Separator Line */}
+          <div className={STYLES.separator}></div>
+
+          {/* Color Selection */}
+          <div className={STYLES.colorSection}>
+            <h3 className={STYLES.colorTitle}>Choose a Color</h3>
+            <div className={STYLES.colorGrid}>
+              {productColors.map((color, index) => (
+                <ColorButton
+                  key={color.id}
+                  color={color}
+                  isSelected={selectedColor === index}
+                  onSelect={handleColorSelect}
+                  index={index}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Size Selection */}
+          <div className={STYLES.sizeSection}>
+            <h3 className={STYLES.sizeTitle}>Choose a Size</h3>
+            <div className={STYLES.sizeGrid}>
+              {productSizes.map((size) => (
+                <SizeButton
+                  key={size.id}
+                  size={size}
+                  isSelected={selectedSize === size.name}
+                  isAvailable={size.available}
+                  onSelect={handleSizeSelect}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Quantity Selection */}
+          <div className={STYLES.quantitySection}>
+            <h3 className={STYLES.quantityTitle}>Quantity</h3>
+            <QuantitySelector
+              quantity={quantity}
+              onQuantityChange={handleQuantityChange}
+            />
+          </div>
+
+          {/* Add to Cart Button */}
           <button
-            onClick={handleAddToWishlist}
-            className={STYLES.wishlistButton}
-            aria-label="Add to wishlist"
+            onClick={handleAddToCart}
+            className={STYLES.addToCartButton}
+            aria-label="Add to cart"
             type="button"
           >
             <svg
-              className={STYLES.wishlistIcon}
+              className="w-5 h-5"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -374,163 +653,24 @@ const ProductInfo = memo(
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth={2}
-                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6m8 0V9a2 2 0 00-2-2H9a2 2 0 00-2 2v4.01"
               />
             </svg>
-            <span className={STYLES.wishlistText}>Wishlist</span>
+            <span>Add to Cart</span>
           </button>
+
+          {/* Delivery & Return Information */}
+          <DeliveryReturnInfo />
         </div>
 
-        {/* Product Description */}
-        <p className={STYLES.description}>
-          {product?.description || "Product description not available"}
-        </p>
-
-        {/* Separator Line */}
-        <div className={STYLES.separator}></div>
-
-        {/* Price and Rating Section */}
-        <div className={STYLES.priceSection}>
-          {/* Price Section */}
-          <div className={STYLES.priceContainer}>
-            <span className={STYLES.currentPrice}>
-              {UTILS.formatPrice(product?.price)}
-            </span>
-            <div className={STYLES.priceDetails}>
-              {product?.originalPrice && (
-                <span className={STYLES.originalPrice}>
-                  {UTILS.formatPrice(product?.originalPrice)}
-                </span>
-              )}
-              {discountPercentage > 0 && (
-                <span className={STYLES.discount}>
-                  {discountPercentage}% OFF
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Rating Section */}
-          <div className={STYLES.ratingSection}>
-            <div className={STYLES.ratingBadge}>
-              <svg
-                className={STYLES.ratingIcon}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
-                />
-              </svg>
-              <span className={STYLES.ratingText}>
-                {product?.rating || "0.0"}
-              </span>
-            </div>
-
-            <div className={STYLES.reviewBadge}>
-              <svg
-                className={STYLES.reviewIcon}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                />
-              </svg>
-              <span className={STYLES.reviewText}>
-                {product?.reviewCount || 0} Reviews
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Separator Line */}
-        <div className={STYLES.separator}></div>
-
-        {/* Color Selection */}
-        <div className={STYLES.colorSection}>
-          <h3 className={STYLES.colorTitle}>Choose a Color</h3>
-          <div className={STYLES.colorGrid}>
-            {productColors.map((color, index) => (
-              <ColorButton
-                key={color.id}
-                color={color}
-                isSelected={selectedColor === index}
-                onSelect={handleColorSelect}
-                index={index}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Size Selection */}
-        <div className={STYLES.sizeSection}>
-          <h3 className={STYLES.sizeTitle}>Choose a Size</h3>
-          <div className={STYLES.sizeGrid}>
-            {productSizes.map((size) => (
-              <SizeButton
-                key={size.id}
-                size={size}
-                isSelected={selectedSize === size.name}
-                isAvailable={size.available}
-                onSelect={handleSizeSelect}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Quantity Selection */}
-        <div className={STYLES.quantitySection}>
-          <h3 className={STYLES.quantityTitle}>Quantity</h3>
-          <QuantitySelector
-            quantity={quantity}
-            onQuantityChange={handleQuantityChange}
-          />
-        </div>
-
-        {/* Add to Cart Button */}
-        <button
-          onClick={handleAddToCart}
-          className={STYLES.addToCartButton}
-          aria-label="Add to cart"
-          type="button"
-        >
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6m8 0V9a2 2 0 00-2-2H9a2 2 0 00-2 2v4.01"
-            />
-          </svg>
-          <span>Add to Cart</span>
-        </button>
-
-        {/* Service Information */}
-        <div className={STYLES.serviceInfo}>
-          <h4 className={STYLES.serviceTitle}>Free 30 days Delivery Return</h4>
-          <p className={STYLES.serviceText}>
-            Free 30 days Delivery Return.{" "}
-            <span className={STYLES.serviceLink}>Details</span>
-          </p>
-        </div>
-      </div>
+        {/* Toast Notification */}
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          isVisible={toast.show}
+          onClose={() => setToast((prev) => ({ ...prev, show: false }))}
+        />
+      </>
     );
   }
 );

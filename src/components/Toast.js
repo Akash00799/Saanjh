@@ -1,308 +1,111 @@
-import {
-  forwardRef,
-  memo,
-  useMemo,
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
-import { createPortal } from "react-dom";
-import { cn } from "@/lib/utils";
+"use client";
 
-// Pre-computed styles for better performance
-const TOAST_VARIANTS = {
-  success: "bg-green-50 border-green-200 text-green-800",
-  error: "bg-red-50 border-red-200 text-red-800",
-  warning: "bg-yellow-50 border-yellow-200 text-yellow-800",
-  info: "bg-blue-50 border-blue-200 text-blue-800",
-  default: "bg-gray-50 border-gray-200 text-gray-800",
-};
+import { useState, useEffect, memo } from "react";
 
-const TOAST_SIZES = {
-  sm: "p-3 text-sm",
-  md: "p-4 text-base",
-  lg: "p-5 text-lg",
-};
-
-const TOAST_POSITIONS = {
-  "top-left": "top-4 left-4",
-  "top-center": "top-4 left-1/2 transform -translate-x-1/2",
-  "top-right": "top-4 right-4",
-  "bottom-left": "bottom-4 left-4",
-  "bottom-center": "bottom-4 left-1/2 transform -translate-x-1/2",
-  "bottom-right": "bottom-4 right-4",
-};
-
-const BASE_TOAST_STYLES =
-  "fixed z-50 max-w-sm w-full border rounded-lg shadow-lg transition-all duration-300 ease-in-out";
-
-// Pre-computed icon paths
-const TOAST_ICONS = {
-  success: "M5 13l4 4L19 7",
-  error: "M6 18L18 6M6 6l12 12",
-  warning:
-    "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.57.192 2.5 1.732 2.5z",
-  info: "M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
-  default: "M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
-};
-
-// Memoized ToastIcon component
-const ToastIcon = memo(({ variant = "default", className = "" }) => {
-  const iconPath = TOAST_ICONS[variant] || TOAST_ICONS.default;
-
-  return (
-    <svg
-      className={cn("w-5 h-5 flex-shrink-0", className)}
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d={iconPath}
-      />
-    </svg>
-  );
-});
-
-ToastIcon.displayName = "ToastIcon";
-
-// Memoized Toast component
 const Toast = memo(
-  forwardRef(
-    (
-      {
-        children,
-        variant = "default",
-        size = "md",
-        position = "top-right",
-        isVisible = true,
-        onClose,
-        autoClose = true,
-        autoCloseDelay = 5000,
-        showCloseButton = true,
-        className = "",
-        ...props
-      },
-      ref
-    ) => {
-      const [isOpen, setIsOpen] = useState(isVisible);
+  ({
+    message,
+    type = "success",
+    duration = 3000,
+    onClose,
+    isVisible = false,
+  }) => {
+    const [show, setShow] = useState(isVisible);
 
-      // Memoize toast styles
-      const toastStyles = useMemo(() => {
-        const variantStyle = TOAST_VARIANTS[variant];
-        const sizeStyle = TOAST_SIZES[size];
-        const positionStyle = TOAST_POSITIONS[position];
-
-        return cn(
-          BASE_TOAST_STYLES,
-          variantStyle,
-          sizeStyle,
-          positionStyle,
-          className
-        );
-      }, [variant, size, position, className]);
-
-      // Handle close
-      const handleClose = useCallback(() => {
-        setIsOpen(false);
-        onClose?.();
-      }, [onClose]);
-
-      // Auto close effect
-      useEffect(() => {
-        if (autoClose && isOpen) {
-          const timer = setTimeout(handleClose, autoCloseDelay);
-          return () => clearTimeout(timer);
-        }
-      }, [autoClose, isOpen, autoCloseDelay, handleClose]);
-
-      // Handle escape key
-      useEffect(() => {
-        const handleEscape = (e) => {
-          if (e.key === "Escape") {
-            handleClose();
+    useEffect(() => {
+      if (isVisible) {
+        setShow(true);
+        const timer = setTimeout(() => {
+          setShow(false);
+          if (onClose) {
+            setTimeout(onClose, 300); // Wait for animation to complete
           }
-        };
+        }, duration);
 
-        if (isOpen) {
-          document.addEventListener("keydown", handleEscape);
-          return () => document.removeEventListener("keydown", handleEscape);
-        }
-      }, [isOpen, handleClose]);
+        return () => clearTimeout(timer);
+      }
+    }, [isVisible, duration, onClose]);
 
-      if (!isOpen) return null;
+    if (!show) return null;
 
-      const toastContent = (
-        <div
-          ref={ref}
-          className={toastStyles}
-          role="alert"
-          aria-live="polite"
-          {...props}
-        >
-          <div className="flex items-start">
-            <ToastIcon variant={variant} className="mr-3 mt-0.5" />
-            <div className="flex-1">{children}</div>
-            {showCloseButton && (
-              <button
-                onClick={handleClose}
-                className="ml-3 text-gray-400 hover:text-gray-600 focus:outline-none focus:text-gray-600 transition-colors duration-200"
-                aria-label="Close notification"
-              >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            )}
-          </div>
-        </div>
-      );
+    const typeStyles = {
+      success: "bg-green-500 text-white",
+      error: "bg-red-500 text-white",
+      info: "bg-blue-500 text-white",
+      warning: "bg-yellow-500 text-black",
+    };
 
-      return createPortal(toastContent, document.body);
-    }
-  )
-);
-
-Toast.displayName = "Toast";
-
-// Memoized ToastContainer component
-const ToastContainer = memo(
-  ({ children, position = "top-right", className = "" }) => {
-    const positionStyle = TOAST_POSITIONS[position];
+    const iconStyles = {
+      success: (
+        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path
+            fillRule="evenodd"
+            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+            clipRule="evenodd"
+          />
+        </svg>
+      ),
+      error: (
+        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path
+            fillRule="evenodd"
+            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+            clipRule="evenodd"
+          />
+        </svg>
+      ),
+      info: (
+        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path
+            fillRule="evenodd"
+            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+            clipRule="evenodd"
+          />
+        </svg>
+      ),
+      warning: (
+        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path
+            fillRule="evenodd"
+            d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+            clipRule="evenodd"
+          />
+        </svg>
+      ),
+    };
 
     return (
-      <div className={cn("fixed z-50 space-y-2", positionStyle, className)}>
-        {children}
+      <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-right-full duration-300">
+        <div
+          className={`${typeStyles[type]} px-6 py-4 rounded-lg shadow-lg flex items-center space-x-3 max-w-sm`}
+        >
+          <div className="flex-shrink-0">{iconStyles[type]}</div>
+          <div className="flex-1">
+            <p className="text-sm font-medium">{message}</p>
+          </div>
+          <button
+            onClick={() => {
+              setShow(false);
+              if (onClose) {
+                setTimeout(onClose, 300);
+              }
+            }}
+            className="flex-shrink-0 ml-4 text-current opacity-70 hover:opacity-100 transition-opacity"
+          >
+            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fillRule="evenodd"
+                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </button>
+        </div>
       </div>
     );
   }
 );
 
-ToastContainer.displayName = "ToastContainer";
+Toast.displayName = "Toast";
 
-// Memoized ToastManager component
-const ToastManager = memo(() => {
-  const [toasts, setToasts] = useState([]);
-
-  // Add toast
-  const addToast = useCallback((toast) => {
-    const id = Date.now().toString();
-    const newToast = { id, ...toast };
-    setToasts((prev) => [...prev, newToast]);
-    return id;
-  }, []);
-
-  // Remove toast
-  const removeToast = useCallback((id) => {
-    setToasts((prev) => prev.filter((toast) => toast.id !== id));
-  }, []);
-
-  // Clear all toasts
-  const clearAll = useCallback(() => {
-    setToasts([]);
-  }, []);
-
-  // Expose methods globally
-  useEffect(() => {
-    window.toast = {
-      success: (message, options = {}) =>
-        addToast({ variant: "success", children: message, ...options }),
-      error: (message, options = {}) =>
-        addToast({ variant: "error", children: message, ...options }),
-      warning: (message, options = {}) =>
-        addToast({ variant: "warning", children: message, ...options }),
-      info: (message, options = {}) =>
-        addToast({ variant: "info", children: message, ...options }),
-      default: (message, options = {}) =>
-        addToast({ variant: "default", children: message, ...options }),
-      clear: clearAll,
-    };
-  }, [addToast, clearAll]);
-
-  return (
-    <ToastContainer>
-      {toasts.map((toast) => (
-        <Toast
-          key={toast.id}
-          {...toast}
-          onClose={() => removeToast(toast.id)}
-        />
-      ))}
-    </ToastContainer>
-  );
-});
-
-ToastManager.displayName = "ToastManager";
-
-// Memoized SuccessToast component
-const SuccessToast = memo(
-  forwardRef(({ message, ...props }, ref) => (
-    <Toast ref={ref} variant="success" {...props}>
-      <p className="font-medium">Success!</p>
-      <p className="text-sm mt-1">{message}</p>
-    </Toast>
-  ))
-);
-
-SuccessToast.displayName = "SuccessToast";
-
-// Memoized ErrorToast component
-const ErrorToast = memo(
-  forwardRef(({ message, ...props }, ref) => (
-    <Toast ref={ref} variant="error" {...props}>
-      <p className="font-medium">Error!</p>
-      <p className="text-sm mt-1">{message}</p>
-    </Toast>
-  ))
-);
-
-ErrorToast.displayName = "ErrorToast";
-
-// Memoized WarningToast component
-const WarningToast = memo(
-  forwardRef(({ message, ...props }, ref) => (
-    <Toast ref={ref} variant="warning" {...props}>
-      <p className="font-medium">Warning!</p>
-      <p className="text-sm mt-1">{message}</p>
-    </Toast>
-  ))
-);
-
-WarningToast.displayName = "WarningToast";
-
-// Memoized InfoToast component
-const InfoToast = memo(
-  forwardRef(({ message, ...props }, ref) => (
-    <Toast ref={ref} variant="info" {...props}>
-      <p className="font-medium">Info</p>
-      <p className="text-sm mt-1">{message}</p>
-    </Toast>
-  ))
-);
-
-InfoToast.displayName = "InfoToast";
-
-// Export all toast components
-export {
-  Toast,
-  ToastContainer,
-  ToastManager,
-  SuccessToast,
-  ErrorToast,
-  WarningToast,
-  InfoToast,
-};
 export default Toast;

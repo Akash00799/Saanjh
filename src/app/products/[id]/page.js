@@ -15,6 +15,9 @@ import { useProduct } from "@/hooks/useProducts";
 import Link from "next/link";
 import Image from "next/image";
 import Footer from "@/components/Footer";
+import Breadcrumb from "@/components/Breadcrumb";
+import CustomerFeedback from "@/components/CustomerFeedback";
+import ScrollArrow from "@/components/ScrollArrow";
 
 // Import reusable components
 import {
@@ -266,6 +269,19 @@ function ProductDetailPage({ params }) {
       <div className="min-h-screen flex flex-col">
         <div className="w-full px-4 py-8 flex-1 product-detail-container">
           <div className="max-w-7xl mx-auto">
+            {/* Breadcrumb Navigation */}
+            <Breadcrumb
+              items={[
+                { label: "Home", href: "/" },
+                { label: "Products", href: "/products" },
+                {
+                  label: product?.category || "Category",
+                  href: `/products?category=${product?.category || ""}`,
+                },
+                { label: product?.title || "Product" },
+              ]}
+            />
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 product-detail-grid">
               {/* Left Side - Product Images */}
               <ProductImageGallery
@@ -282,7 +298,12 @@ function ProductDetailPage({ params }) {
                   sizes: productSizes,
                 }}
                 onAddToCart={handleAddToCart}
-                onAddToWishlist={() => console.log("Add to wishlist")}
+                onAddToWishlist={addToWishlist}
+                onRemoveFromWishlist={removeFromWishlist}
+                isInWishlist={isInWishlist}
+                productUrl={
+                  typeof window !== "undefined" ? window.location.href : ""
+                }
               />
             </div>
 
@@ -333,30 +354,83 @@ function ProductDetailPage({ params }) {
                   id: "reviews",
                   label: "Reviews",
                   content: (
-                    <ReviewSection
-                      reviews={[
-                        {
-                          id: 1,
-                          author: "M.G",
-                          rating: 5,
-                          date: "3 Days ago",
-                          title: "Excellent Quality!",
-                          content:
-                            "I'm absolutely thrilled with this purchase! The quality exceeded my expectations, and the craftsmanship is impeccable. The fabric feels luxurious and the attention to detail is remarkable. Highly recommend this to anyone looking for premium quality products.",
-                        },
-                      ]}
-                      averageRating={4.8}
-                      ratingBreakdown={{
-                        5: 70,
-                        4: 15,
-                        3: 10,
-                        2: 3,
-                        1: 2,
-                      }}
-                      onReviewSubmit={(reviewData) => {
-                        console.log("Review submitted:", reviewData);
-                      }}
-                    />
+                    <div className="space-y-6">
+                      {/* Customer Feedback Overview */}
+                      <CustomerFeedback
+                        averageRating={4.8}
+                        totalReviews={100}
+                        ratingBreakdown={{
+                          5: 70,
+                          4: 15,
+                          3: 10,
+                          2: 3,
+                          1: 2,
+                        }}
+                      />
+
+                      {/* Individual Reviews */}
+                      <ReviewSection
+                        reviews={[
+                          {
+                            id: 1,
+                            name: "Manisha Gupta",
+                            author: "Manisha Gupta",
+                            rating: 5,
+                            date: "2024-01-15",
+                            title: "Great Product",
+                            content:
+                              "There are many variations of passages of Lorem Ipsum available, but the majority have suffered alteration in some form, by injected humour",
+                            text: "There are many variations of passages of Lorem Ipsum available, but the majority have suffered alteration in some form, by injected humour",
+                          },
+                          {
+                            id: 2,
+                            name: "Pooja Singh",
+                            author: "Pooja Singh",
+                            rating: 5,
+                            date: "2024-01-15",
+                            title: "The best product In Market",
+                            content:
+                              "Contrary to popular belief, Lorem Ipsum is not simply random text. It has roots in a piece of classical Latin literature from 45 BC, making it over 2000 years old.",
+                            text: "Contrary to popular belief, Lorem Ipsum is not simply random text. It has roots in a piece of classical Latin literature from 45 BC, making it over 2000 years old.",
+                          },
+                        ]}
+                        averageRating={4.8}
+                        ratingBreakdown={{
+                          5: 70,
+                          4: 15,
+                          3: 10,
+                          2: 3,
+                          1: 2,
+                        }}
+                        onLikeReview={(reviewId) => {
+                          console.log("Liked review:", reviewId);
+                          // You can add toast notification here
+                          // toast.success("Review liked!");
+                        }}
+                        onReplyReview={(reviewId) => {
+                          console.log("Reply to review:", reviewId);
+                          // You can add toast notification here
+                          // toast.info("Reply mode activated!");
+                        }}
+                        onViewAllReviews={() => {
+                          console.log("View all reviews clicked");
+                          // Scroll to reviews section or show all reviews
+                          const reviewsElement =
+                            document.getElementById("reviews");
+                          if (reviewsElement) {
+                            reviewsElement.scrollIntoView({
+                              behavior: "smooth",
+                            });
+                          }
+                        }}
+                        onSubmitReview={(reviewData) => {
+                          console.log("Review submitted:", reviewData);
+                          // You can add toast notification here
+                          // toast.success("Review submitted successfully!");
+                          // You can also add the review to the reviews list here
+                        }}
+                      />
+                    </div>
                   ),
                 },
               ]}
@@ -364,12 +438,15 @@ function ProductDetailPage({ params }) {
             />
 
             {/* Service Benefits Section */}
-            <ServiceBenefits />
           </div>
         </div>
 
+        <ServiceBenefits />
         {/* Footer - Full width and bottom */}
         <Footer />
+
+        {/* Scroll Arrow */}
+        <ScrollArrow />
       </div>
     </ErrorBoundary>
   );

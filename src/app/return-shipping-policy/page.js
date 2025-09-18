@@ -1,6 +1,7 @@
 "use client";
 
 import Footer from "@/components/Footer";
+import ScrollArrow from "@/components/ScrollArrow";
 
 export default function ReturnShippingPolicyPage() {
   return (
@@ -563,6 +564,9 @@ export default function ReturnShippingPolicyPage() {
 
       {/* Footer Component */}
       <Footer />
+
+      {/* Scroll Arrow */}
+      <ScrollArrow />
     </div>
   );
 }

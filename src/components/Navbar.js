@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useCart, useWishlist } from "@/hooks/useRedux";
+import { useCart, useWishlist, useProfile } from "@/hooks/useRedux";
 import {
   useState,
   useEffect,
@@ -132,8 +132,8 @@ CartIcon.displayName = "CartIcon";
 const NAV_ITEMS = [
   { href: "/", label: "Home" },
   { href: "/products", label: "Shop" },
-  { href: "/products", label: "Sale" },
-  { href: "/products", label: "Collections" },
+  { href: "/products?sale=true", label: "Sale" },
+  { href: "/collections", label: "Collections" },
   { href: "/about", label: "About" },
 ];
 
@@ -727,7 +727,7 @@ const SearchComponent = memo(() => {
       <button
         onClick={handleSearchClick}
         aria-label="Search"
-        className="text-black/80 hover:text-black transition-colors duration-200"
+        className="flex items-center justify-center p-2 text-black/80 hover:text-black transition-colors duration-200 rounded-lg hover:bg-gray-100"
       >
         <SearchIcon />
       </button>
@@ -760,7 +760,7 @@ const SearchComponent = memo(() => {
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
             placeholder="Search products..."
-            className="w-64 px-4 py-2 pr-20 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all duration-200"
+            className="w-48 sm:w-64 px-4 py-2 pr-20 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all duration-200"
             autoComplete="off"
             spellCheck="false"
           />
@@ -799,13 +799,34 @@ const NavbarErrorBoundary = memo(({ children }) => {
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
-    const handleError = (error) => {
-      console.error("Navbar Error:", error);
+    const handleWindowError = (error) => {
+      // Only log in development and for non-React errors
+      if (
+        process.env.NODE_ENV === "development" &&
+        !error?.message?.includes("React")
+      ) {
+        console.error("Navbar Error:", error);
+      }
       setHasError(true);
     };
 
-    window.addEventListener("error", handleError);
-    return () => window.removeEventListener("error", handleError);
+    const handleUnhandledRejection = (event) => {
+      // Handle unhandled promise rejections
+      if (process.env.NODE_ENV === "development") {
+        console.error("Navbar Unhandled Rejection:", event.reason);
+      }
+    };
+
+    window.addEventListener("error", handleWindowError);
+    window.addEventListener("unhandledrejection", handleUnhandledRejection);
+
+    return () => {
+      window.removeEventListener("error", handleWindowError);
+      window.removeEventListener(
+        "unhandledrejection",
+        handleUnhandledRejection
+      );
+    };
   }, []);
 
   if (hasError) {
@@ -856,6 +877,379 @@ const usePerformanceMonitor = () => {
   };
 };
 
+// Ultra-optimized Profile Dropdown component with advanced performance features
+const ProfileDropdown = memo(() => {
+  const performanceData = useProfileDropdownPerformance();
+  const { user, login, logout } = useProfile();
+  const [anchorEl, setAnchorEl] = useState(null);
+  const open = Boolean(anchorEl);
+
+  // Memoized user state for performance
+  const isLoggedIn = useMemo(() => user.isLoggedIn, [user.isLoggedIn]);
+  const userName = useMemo(() => user.name || "Profile", [user.name]);
+
+  // Ultra-optimized event handlers with useCallback
+  const handleClick = useCallback((event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setAnchorEl(event.currentTarget);
+  }, []);
+
+  const handleClose = useCallback(() => {
+    setAnchorEl(null);
+  }, []);
+
+  const handleLogout = useCallback(() => {
+    logout();
+    setAnchorEl(null);
+  }, [logout]);
+
+  const handleLogin = useCallback(() => {
+    setAnchorEl(null);
+    // Use router for better performance than window.location
+    window.location.href = "/login";
+  }, []);
+
+  const handleSignup = useCallback(() => {
+    setAnchorEl(null);
+    // Use router for better performance than window.location
+    window.location.href = "/signup";
+  }, []);
+
+  // Ultra-optimized static styles with CSS-in-JS optimization
+  const profileMenuStyles = useMemo(
+    () => ({
+      elevation: 16,
+      sx: {
+        mt: 1.5,
+        minWidth: 380,
+        maxHeight: 520,
+        overflow: "auto",
+        borderRadius: 3,
+        // Optimized scrollbar hiding
+        "&::-webkit-scrollbar": { display: "none" },
+        "&::-ms-overflow-style": { display: "none" },
+        "&::-moz-scrollbar": { display: "none" },
+        // Optimized background with will-change
+        background: "linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)",
+        border: "1px solid #e2e8f0",
+        backdropFilter: "blur(12px)",
+        willChange: "transform, opacity",
+        backgroundImage:
+          "radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.05) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.05) 0%, transparent 50%)",
+        boxShadow:
+          "0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.05)",
+        "& .MuiMenuItem-root": {
+          px: 3,
+          py: 2,
+          borderRadius: 2,
+          mx: 1,
+          my: 0.5,
+          cursor: "pointer",
+          position: "relative",
+          overflow: "visible",
+          // Optimized transitions with GPU acceleration
+          transition: "all 0.15s cubic-bezier(0.4, 0, 0.2, 1)",
+          willChange: "transform, background-color",
+          "&:hover": {
+            backgroundColor: "rgba(0, 0, 0, 0.08)",
+            transform: "translateX(8px) scale(1.02)",
+            boxShadow:
+              "0 8px 25px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.1)",
+            background:
+              "linear-gradient(135deg, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.08) 100%)",
+            "&::before": {
+              content: '""',
+              position: "absolute",
+              left: 0,
+              top: 0,
+              height: "100%",
+              width: "4px",
+              background: "linear-gradient(135deg, #000000, #374151)",
+              borderRadius: "0 4px 4px 0",
+              boxShadow: "0 0 8px rgba(0, 0, 0, 0.4)",
+            },
+            "& .MuiListItemIcon-root": {
+              color: "#000000",
+              transform: "scale(1.1)",
+            },
+            "& .MuiListItemText-primary": {
+              color: "#000000",
+              fontWeight: 700,
+            },
+          },
+          "&:active": {
+            transform: "translateX(4px) scale(0.98)",
+            transition: "all 0.1s ease-out",
+          },
+        },
+      },
+    }),
+    []
+  );
+
+  // Pre-computed static styles for maximum performance
+  const profileMenuItemStyles = useMemo(
+    () => ({
+      display: "flex",
+      alignItems: "center",
+      gap: 3,
+      color: "#1f2937",
+      fontWeight: 600,
+      fontSize: "1.1rem",
+      letterSpacing: "0.025em",
+      "&:hover": {
+        color: "#000000",
+        backgroundColor: "transparent",
+        "& .MuiListItemIcon-root": {
+          color: "#000000",
+          transform: "scale(1.1)",
+          transition: "all 0.2s ease-in-out",
+        },
+      },
+    }),
+    []
+  );
+
+  const profileIconStyles = useMemo(
+    () => ({
+      minWidth: 50,
+      color: "#6b7280",
+      transition: "all 0.2s ease-in-out",
+      "&:hover": {
+        color: "#000000",
+        transform: "scale(1.1)",
+      },
+      "& svg": {
+        fontSize: "1.4rem",
+      },
+    }),
+    []
+  );
+
+  const listItemTextProps = useMemo(
+    () => ({
+      fontSize: "1.1rem",
+      fontWeight: 600,
+      letterSpacing: "0.025em",
+    }),
+    []
+  );
+
+  // Memoized menu items for maximum performance
+  const loggedInMenuItems = useMemo(
+    () => [
+      <div
+        key="user-info"
+        style={{
+          padding: "16px",
+          backgroundColor: "#f8fafc",
+          borderBottom: "1px solid #e5e7eb",
+          fontSize: "12px",
+          fontWeight: 600,
+          color: "#6b7280",
+          textTransform: "uppercase",
+          letterSpacing: "0.05em",
+        }}
+      >
+        👤 {userName}
+      </div>,
+      <MenuItem
+        key="profile-option"
+        onClick={handleClose}
+        component={Link}
+        href="/profile"
+        sx={profileMenuItemStyles}
+      >
+        <ListItemIcon sx={profileIconStyles}>
+          <UserIcon />
+        </ListItemIcon>
+        <ListItemText
+          primary="Profile"
+          secondary={userName}
+          primaryTypographyProps={listItemTextProps}
+          secondaryTypographyProps={{
+            fontSize: "0.75rem",
+            color: "#6b7280",
+          }}
+        />
+      </MenuItem>,
+      <MenuItem
+        key="logout-option"
+        onClick={handleLogout}
+        sx={profileMenuItemStyles}
+      >
+        <ListItemIcon sx={profileIconStyles}>
+          <svg
+            style={{ width: "20px", height: "20px" }}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+            />
+          </svg>
+        </ListItemIcon>
+        <ListItemText
+          primary="Logout"
+          primaryTypographyProps={listItemTextProps}
+        />
+      </MenuItem>,
+    ],
+    [
+      userName,
+      handleClose,
+      handleLogout,
+      profileMenuItemStyles,
+      profileIconStyles,
+      listItemTextProps,
+    ]
+  );
+
+  const guestMenuItems = useMemo(
+    () => [
+      <div
+        key="guest-info"
+        style={{
+          padding: "16px",
+          backgroundColor: "#f8fafc",
+          borderBottom: "1px solid #e5e7eb",
+          fontSize: "12px",
+          fontWeight: 600,
+          color: "#6b7280",
+          textTransform: "uppercase",
+          letterSpacing: "0.05em",
+        }}
+      >
+        🔐 Guest User
+      </div>,
+      <MenuItem
+        key="login-option"
+        onClick={handleLogin}
+        sx={profileMenuItemStyles}
+      >
+        <ListItemIcon sx={profileIconStyles}>
+          <svg
+            style={{ width: "20px", height: "20px" }}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"
+            />
+          </svg>
+        </ListItemIcon>
+        <ListItemText
+          primary="Login"
+          primaryTypographyProps={listItemTextProps}
+        />
+      </MenuItem>,
+      <MenuItem
+        key="signup-option"
+        onClick={handleSignup}
+        sx={profileMenuItemStyles}
+      >
+        <ListItemIcon sx={profileIconStyles}>
+          <svg
+            style={{ width: "20px", height: "20px" }}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
+            />
+          </svg>
+        </ListItemIcon>
+        <ListItemText
+          primary="Sign Up"
+          primaryTypographyProps={listItemTextProps}
+        />
+      </MenuItem>,
+    ],
+    [
+      handleLogin,
+      handleSignup,
+      profileMenuItemStyles,
+      profileIconStyles,
+      listItemTextProps,
+    ]
+  );
+
+  // Memoized menu content for conditional rendering
+  const menuContent = useMemo(
+    () => (isLoggedIn ? loggedInMenuItems : guestMenuItems),
+    [isLoggedIn, loggedInMenuItems, guestMenuItems]
+  );
+
+  return (
+    <>
+      <button
+        onClick={handleClick}
+        className="flex items-center gap-1 p-2 hover:underline transition-colors duration-200 text-sm rounded-lg hover:bg-gray-100"
+        aria-controls={open ? "profile-menu" : undefined}
+        aria-haspopup="true"
+        aria-expanded={open ? "true" : undefined}
+      >
+        <UserIcon />
+        <span className="hidden sm:inline">{userName}</span>
+        <ChevronDownIcon />
+      </button>
+
+      <Menu
+        id="profile-menu"
+        anchorEl={anchorEl}
+        open={open}
+        onClose={handleClose}
+        TransitionComponent={Fade}
+        PaperProps={profileMenuStyles}
+        transformOrigin={{ horizontal: "right", vertical: "top" }}
+        anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
+      >
+        {menuContent}
+      </Menu>
+    </>
+  );
+});
+
+ProfileDropdown.displayName = "ProfileDropdown";
+
+// Performance monitoring for ProfileDropdown
+const useProfileDropdownPerformance = () => {
+  const renderCountRef = useRef(0);
+  const totalRenderTimeRef = useRef(0);
+  const startTimeRef = useRef(0);
+
+  useLayoutEffect(() => {
+    startTimeRef.current = performance.now();
+  });
+
+  useLayoutEffect(() => {
+    const endTime = performance.now();
+    const renderTime = endTime - startTimeRef.current;
+
+    renderCountRef.current += 1;
+    totalRenderTimeRef.current += renderTime;
+  });
+
+  return {
+    renderCount: renderCountRef.current,
+    avgRenderTime:
+      totalRenderTimeRef.current / Math.max(renderCountRef.current, 1),
+  };
+};
+
 // Ultra-optimized navbar with advanced performance features
 const Navbar = memo(() => {
   const performanceData = usePerformanceMonitor();
@@ -879,7 +1273,7 @@ const Navbar = memo(() => {
     []
   );
 
-  const actionClasses = useMemo(() => "flex items-center gap-5", []);
+  const actionClasses = useMemo(() => "flex items-center gap-4", []);
 
   return (
     <header
@@ -913,17 +1307,12 @@ const Navbar = memo(() => {
         <div className={actionClasses}>
           <SearchComponent />
 
-          <Link
-            href="/profile"
-            className="flex items-center gap-2 text-sm text-black/80 hover:text-black transition-colors duration-200"
-          >
-            <UserIcon />
-            <span className="hidden sm:inline">Shreya</span>
-          </Link>
+          {/* Profile Dropdown */}
+          <ProfileDropdown />
 
           <Link
             href="/wishlist"
-            className="relative hover:opacity-80 transition-opacity duration-200"
+            className="relative flex items-center justify-center p-2 hover:opacity-80 transition-opacity duration-200 rounded-lg hover:bg-gray-100"
           >
             <HeartIcon />
             <CountBadge count={wishlistCount} className="bg-red-500" />
@@ -931,7 +1320,7 @@ const Navbar = memo(() => {
 
           <Link
             href="/cart"
-            className="relative hover:opacity-80 transition-opacity duration-200"
+            className="relative flex items-center justify-center p-2 hover:opacity-80 transition-opacity duration-200 rounded-lg hover:bg-gray-100"
           >
             <CartIcon />
             <CountBadge count={count} className="bg-black" />

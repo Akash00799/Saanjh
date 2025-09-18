@@ -31,6 +31,8 @@ import {
 import {
   // Profile actions
   updateProfile,
+  login,
+  logout,
   addAddress,
   updateAddress,
   removeAddress,
@@ -352,6 +354,17 @@ export const useProfile = () => {
     [dispatch]
   );
 
+  const loginUser = useCallback(
+    (userData) => {
+      dispatch(login(userData));
+    },
+    [dispatch]
+  );
+
+  const logoutUser = useCallback(() => {
+    dispatch(logout());
+  }, [dispatch]);
+
   return {
     user,
     addresses,
@@ -367,6 +380,8 @@ export const useProfile = () => {
     setDefaultAddress: setDefaultAddressData,
     fetchProfile,
     fetchOrders,
+    login: loginUser,
+    logout: logoutUser,
   };
 };
 

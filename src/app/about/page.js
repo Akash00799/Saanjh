@@ -3,17 +3,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import ScrollArrow from "@/components/ScrollArrow";
+import Breadcrumb from "@/components/Breadcrumb";
 
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Breadcrumb Navigation */}
       <div className="py-4 px-4 sm:px-6 lg:px-40 mt-4">
-        <nav className="inline-flex items-center space-x-2 bg-gray-100 px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base font-medium">
-          <span className="text-gray-700">Home</span>
-          <span className="text-gray-700">›</span>
-          <span className="text-gray-700">About us</span>
-        </nav>
+        <Breadcrumb
+          items={[{ label: "Home", href: "/" }, { label: "About us" }]}
+        />
       </div>
 
       {/* Main Content - Our Story Section */}
@@ -354,6 +354,9 @@ export default function AboutPage() {
 
       {/* Footer */}
       <Footer />
+
+      {/* Scroll Arrow */}
+      <ScrollArrow />
     </div>
   );
 }

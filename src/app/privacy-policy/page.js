@@ -1,6 +1,7 @@
 "use client";
 
 import Footer from "@/components/Footer";
+import ScrollArrow from "@/components/ScrollArrow";
 
 export default function PrivacyPolicyPage() {
   return (
@@ -470,6 +471,9 @@ export default function PrivacyPolicyPage() {
 
       {/* Footer Component */}
       <Footer />
+
+      {/* Scroll Arrow */}
+      <ScrollArrow />
     </div>
   );
 }

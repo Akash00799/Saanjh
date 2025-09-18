@@ -15,6 +15,8 @@ import { MOCK_PRODUCTS } from "@/data/products";
 import ProductGrid from "@/components/ProductGrid";
 import ProductFilters from "@/components/ProductFilters";
 import Footer from "@/components/Footer";
+import ScrollArrow from "@/components/ScrollArrow";
+import Breadcrumb from "@/components/Breadcrumb";
 import { PageHeader, ProductsPageControls } from "@/components";
 
 // Pre-computed constants for maximum performance
@@ -76,6 +78,54 @@ const UTILS = {
   filterByCategory: (products, category) => {
     if (!category) return products;
     return products.filter((product) => product.category === category);
+  },
+
+  filterByCollection: (products, collection) => {
+    if (!collection) return products;
+
+    const collectionFilters = {
+      wedding: (product) =>
+        product.category === "lehengas" ||
+        product.category === "sarees" ||
+        product.title.toLowerCase().includes("wedding") ||
+        product.title.toLowerCase().includes("bridal"),
+      festive: (product) =>
+        product.category === "sarees" ||
+        product.category === "suits" ||
+        product.title.toLowerCase().includes("festive") ||
+        product.title.toLowerCase().includes("traditional"),
+      summer: (product) =>
+        product.category === "apparel" ||
+        product.subcategory === "summer" ||
+        product.title.toLowerCase().includes("summer") ||
+        product.title.toLowerCase().includes("cotton"),
+      "new-arrivals": (product) =>
+        product.isNew ||
+        product.title.toLowerCase().includes("new") ||
+        product.title.toLowerCase().includes("latest"),
+      casual: (product) =>
+        product.category === "apparel" ||
+        product.subcategory === "casual" ||
+        product.title.toLowerCase().includes("casual") ||
+        product.title.toLowerCase().includes("everyday"),
+      party: (product) =>
+        product.category === "lehengas" ||
+        product.subcategory === "party" ||
+        product.title.toLowerCase().includes("party") ||
+        product.title.toLowerCase().includes("glamorous"),
+    };
+
+    const filter = collectionFilters[collection];
+    return filter ? products.filter(filter) : products;
+  },
+
+  filterBySale: (products, isSale) => {
+    if (!isSale) return products;
+    return products.filter(
+      (product) =>
+        (product.discount && product.discount > 0) ||
+        (product.originalPrice && product.originalPrice > product.price)
+    );
   },
 
   filterByFilters: (products, filters) => {
@@ -167,7 +217,13 @@ const UTILS = {
   }),
 
   // Header content utilities
-  getHeaderContent: (products, searchQuery, categoryQuery) => {
+  getHeaderContent: (
+    products,
+    searchQuery,
+    categoryQuery,
+    collectionQuery,
+    saleQuery
+  ) => {
     const count = products.length;
     let title = "Products";
     let subtitle = null;
@@ -175,6 +231,20 @@ const UTILS = {
     if (searchQuery) {
       title = `Search Results for "${searchQuery}"`;
       subtitle = `${count} products found`;
+    } else if (collectionQuery) {
+      const collectionNames = {
+        wedding: "Wedding Collection",
+        festive: "Festive Collection",
+        summer: "Summer Collection",
+        "new-arrivals": "New Arrivals",
+        casual: "Casual Wear",
+        party: "Party Wear",
+      };
+      title = collectionNames[collectionQuery] || "Collection";
+      subtitle = `${count} products in this collection`;
+    } else if (saleQuery) {
+      title = "Sale";
+      subtitle = `${count} products on sale`;
     } else if (categoryQuery) {
       title = categoryQuery;
       subtitle = `${count} products in this category`;
@@ -246,9 +316,11 @@ const ProductsPageContent = memo(() => {
   const [sortBy, setSortBy] = useState(CONSTANTS.DEFAULT_SORT_BY);
   const initializedRef = useRef(CONSTANTS.REDUX_INITIALIZED);
 
-  // Get search query and category from URL
+  // Get search query, category, and collection from URL
   const searchQuery = searchParams.get("search") || "";
   const categoryQuery = searchParams.get("category") || "";
+  const collectionQuery = searchParams.get("collection") || "";
+  const saleQuery = searchParams.get("sale") || "";
 
   // Initialize Redux store with products data - runs only once
   useEffect(() => {
@@ -332,12 +404,26 @@ const ProductsPageContent = memo(() => {
     // Apply category filter
     filtered = UTILS.filterByCategory(filtered, categoryQuery);
 
+    // Apply collection filter
+    filtered = UTILS.filterByCollection(filtered, collectionQuery);
+
+    // Apply sale filter
+    filtered = UTILS.filterBySale(filtered, saleQuery);
+
     // Apply other filters
     filtered = UTILS.filterByFilters(filtered, filters);
 
     // Apply sorting
     return UTILS.sortProducts(filtered, sortBy);
-  }, [products, searchQuery, categoryQuery, filters, sortBy]);
+  }, [
+    products,
+    searchQuery,
+    categoryQuery,
+    collectionQuery,
+    saleQuery,
+    filters,
+    sortBy,
+  ]);
 
   // Pre-computed header content for maximum performance
   const headerContent = useMemo(
@@ -345,9 +431,17 @@ const ProductsPageContent = memo(() => {
       UTILS.getHeaderContent(
         filteredAndSortedProducts,
         searchQuery,
-        categoryQuery
+        categoryQuery,
+        collectionQuery,
+        saleQuery
       ),
-    [filteredAndSortedProducts, searchQuery, categoryQuery]
+    [
+      filteredAndSortedProducts,
+      searchQuery,
+      categoryQuery,
+      collectionQuery,
+      saleQuery,
+    ]
   );
 
   // Pre-computed sort options for maximum performance
@@ -365,6 +459,11 @@ const ProductsPageContent = memo(() => {
   return (
     <div className={PAGE_STYLES.container} style={INLINE_STYLES.container}>
       <div className={PAGE_STYLES.main} style={INLINE_STYLES.main}>
+        {/* Breadcrumb Navigation */}
+        <Breadcrumb
+          items={[{ label: "Home", href: "/" }, { label: "Products" }]}
+        />
+
         <PageHeader
           title={headerContent.title}
           subtitle={headerContent.subtitle}
@@ -418,6 +517,9 @@ const ProductsPageContent = memo(() => {
 
       {/* Footer */}
       <Footer />
+
+      {/* Scroll Arrow */}
+      <ScrollArrow />
     </div>
   );
 });

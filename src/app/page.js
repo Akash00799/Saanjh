@@ -3,6 +3,7 @@
 import { useEffect, Suspense, lazy, useState } from "react";
 import { useProducts, useWishlist } from "@/hooks/useRedux";
 import { MOCK_PRODUCTS } from "@/data/products";
+import ScrollArrow from "@/components/ScrollArrow";
 
 // Critical components (above the fold) - load immediately
 import MovingTextBanner from "@/components/sections/MovingTextBanner";
@@ -166,6 +167,9 @@ export default function Home() {
           <Footer />
         </Suspense>
       </ErrorBoundary>
+
+      {/* Scroll Arrow */}
+      <ScrollArrow />
     </div>
   );
 }
