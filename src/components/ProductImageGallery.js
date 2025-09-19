@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useCallback, memo } from "react";
 import Image from "next/image";
+import { useWishlist } from "@/hooks/useRedux";
 
 // Pre-computed constants for maximum performance
 const CONSTANTS = {
@@ -17,8 +18,10 @@ const STYLES = {
   mainImage: "relative aspect-[3/4] bg-gray-100 rounded-lg overflow-hidden",
   mainImageInner: "object-cover",
   heartButton:
-    "absolute top-4 right-4 w-10 h-10 bg-white/80 rounded-full flex items-center justify-center hover:bg-white transition-colors",
-  heartIcon: "w-5 h-5 text-gray-600",
+    "absolute top-4 right-4 w-10 h-10 bg-white/80 rounded-full flex items-center justify-center hover:bg-white transition-colors cursor-pointer",
+  heartButtonActive: "text-red-500",
+  heartButtonInactive: "text-gray-600",
+  heartIcon: "w-5 h-5",
   thumbnails: "space-y-3",
   thumbnailGrid: "flex justify-center space-x-3",
   thumbnailButton:
@@ -151,12 +154,23 @@ const ProductImageGallery = memo(
   ({
     images = [],
     productTitle = "Product",
+    product = null,
     onImageChange = null,
+    onAddToWishlist = null,
+    onRemoveFromWishlist = null,
+    isInWishlist = null,
     className = "",
     ...props
   }) => {
     const [selectedImage, setSelectedImage] = useState(0);
     const [currentPage, setCurrentPage] = useState(0);
+
+    // Wishlist functionality
+    const {
+      addToWishlist: addToWishlistRedux,
+      removeFromWishlist: removeFromWishlistRedux,
+      isInWishlist: isInWishlistRedux,
+    } = useWishlist();
 
     // Pre-computed values for maximum performance
     const totalImages = images.length;
@@ -197,6 +211,41 @@ const ProductImageGallery = memo(
       setCurrentPage(newPage);
     }, []);
 
+    // Check if product is in wishlist
+    const isProductInWishlist = useMemo(() => {
+      if (!product?.id) return false;
+      if (isInWishlist) {
+        return isInWishlist(product.id);
+      }
+      return isInWishlistRedux(product.id);
+    }, [isInWishlist, isInWishlistRedux, product?.id]);
+
+    // Handle wishlist toggle
+    const handleToggleWishlist = useCallback(() => {
+      if (!product?.id) return;
+
+      if (isProductInWishlist) {
+        if (onRemoveFromWishlist) {
+          onRemoveFromWishlist(product.id);
+        } else {
+          removeFromWishlistRedux(product.id);
+        }
+      } else {
+        if (onAddToWishlist) {
+          onAddToWishlist(product);
+        } else {
+          addToWishlistRedux(product);
+        }
+      }
+    }, [
+      product,
+      isProductInWishlist,
+      onAddToWishlist,
+      onRemoveFromWishlist,
+      addToWishlistRedux,
+      removeFromWishlistRedux,
+    ]);
+
     // Reset selected image when images change
     useMemo(() => {
       if (selectedImage >= totalImages) {
@@ -232,13 +281,20 @@ const ProductImageGallery = memo(
 
           {/* Heart Icon */}
           <button
-            className={`${STYLES.heartButton} cursor-pointer`}
-            aria-label="Add to wishlist"
+            onClick={handleToggleWishlist}
+            className={`${STYLES.heartButton} ${
+              isProductInWishlist
+                ? STYLES.heartButtonActive
+                : STYLES.heartButtonInactive
+            }`}
+            aria-label={
+              isProductInWishlist ? "Remove from wishlist" : "Add to wishlist"
+            }
             type="button"
           >
             <svg
               className={STYLES.heartIcon}
-              fill="none"
+              fill={isProductInWishlist ? "currentColor" : "none"}
               stroke="currentColor"
               viewBox="0 0 24 24"
               aria-hidden="true"

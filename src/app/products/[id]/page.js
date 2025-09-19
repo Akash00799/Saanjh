@@ -285,7 +285,11 @@ function ProductDetailPage({ params }) {
               <ProductImageGallery
                 images={productImages}
                 productTitle={product?.title || "Product"}
+                product={product}
                 onImageChange={(index, image) => setSelectedImage(index)}
+                onAddToWishlist={addToWishlist}
+                onRemoveFromWishlist={removeFromWishlist}
+                isInWishlist={isInWishlist}
               />
 
               {/* Right Side - Product Details */}
