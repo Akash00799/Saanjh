@@ -17,6 +17,8 @@ import ProductFilters from "@/components/ProductFilters";
 import Footer from "@/components/Footer";
 import ScrollArrow from "@/components/ScrollArrow";
 import Breadcrumb from "@/components/Breadcrumb";
+import ServiceBenefits from "@/components/sections/ServiceBenefits";
+import InstagramFollow from "@/components/sections/InstagramFollow";
 import { PageHeader, ProductsPageControls } from "@/components";
 
 // Pre-computed constants for maximum performance
@@ -514,6 +516,12 @@ const ProductsPageContent = memo(() => {
           </div>
         </div>
       </div>
+
+      {/* Service Benefits Section */}
+      <ServiceBenefits />
+
+      {/* Instagram Follow Section */}
+      <InstagramFollow />
 
       {/* Footer */}
       <Footer />

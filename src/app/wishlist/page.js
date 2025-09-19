@@ -80,192 +80,139 @@ export default function WishlistPage() {
         }
       `}</style>
 
-      {/* Clear All Button - Only show when there are items */}
-      {wishlistProducts.length > 0 && (
-        <div className="text-center mb-6 sm:mb-8 lg:mb-12 px-2">
-          <Button
-            onClick={clearWishlist}
-            className="bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white px-4 sm:px-6 py-2 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg text-sm sm:text-base"
-          >
-            <svg
-              className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-              />
-            </svg>
-            Clear All
-          </Button>
-        </div>
-      )}
-
       {/* Wishlist Content */}
       {wishlistProducts.length === 0 ? (
         <EmptyWishlistAnimation />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-6 lg:gap-8 px-2 sm:px-0">
-          {wishlistProducts.map((product, index) => (
-            <div
-              key={product.id}
-              className="group relative bg-white rounded-xl sm:rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-1 sm:hover:-translate-y-2 overflow-hidden border border-gray-100"
-              style={{
-                animationDelay: `${index * 100}ms`,
-                animation: "fadeInUp 0.6s ease-out forwards",
-              }}
-            >
-              {/* Product Image */}
-              <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
-                <Image
-                  src={
-                    product.images?.[0] || product.image || "/placeholder.jpg"
-                  }
-                  alt={product.title}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover group-hover:scale-110 transition-transform duration-700"
-                  priority={false}
-                />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16 shadow-lg">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8">
+            {wishlistProducts.map((product, index) => (
+              <div
+                key={product.id}
+                className="group relative bg-white rounded-lg shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 overflow-hidden border border-gray-200"
+                style={{
+                  animationDelay: `${index * 100}ms`,
+                  animation: "fadeInUp 0.6s ease-out forwards",
+                }}
+              >
+                {/* Product Image */}
+                <div className="relative aspect-square overflow-hidden bg-gray-100">
+                  <Image
+                    src={
+                      product.images?.[0] || product.image || "/placeholder.jpg"
+                    }
+                    alt={product.title}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    priority={false}
+                  />
 
-                {/* Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-                {/* Remove from Wishlist Button */}
-                <button
-                  onClick={() => removeFromWishlist(product.id)}
-                  className="absolute top-2 right-2 sm:top-3 sm:right-3 p-1.5 sm:p-2 bg-white/90 backdrop-blur-sm rounded-full text-red-500 hover:bg-red-500 hover:text-white transition-all duration-300 hover:scale-110 shadow-lg"
-                  title="Remove from wishlist"
-                >
-                  <svg
-                    className="w-3 h-3 sm:w-4 sm:h-4"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                  </svg>
-                </button>
-
-                {/* Discount Badge */}
-                {product.discount && (
-                  <div className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-gradient-to-r from-red-500 to-pink-500 text-white text-xs font-bold px-2 sm:px-3 py-1 rounded-full shadow-lg">
-                    {product.discount}% OFF
-                  </div>
-                )}
-
-                {/* Quick View Overlay - Hidden on mobile */}
-                <div className="hidden sm:flex absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 items-center justify-center">
-                  <Link href={`/products/${product.id}`}>
-                    <Button className="bg-white text-gray-800 px-4 py-2 rounded-full hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
-                      <svg
-                        className="w-4 h-4 mr-2"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                        />
-                      </svg>
-                      Quick View
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-
-              {/* Product Info */}
-              <div className="p-3 sm:p-4 lg:p-5 space-y-2 sm:space-y-3">
-                <Link href={`/products/${product.id}`}>
-                  <h3 className="text-xs sm:text-sm lg:text-base font-semibold text-gray-800 line-clamp-2 leading-tight hover:text-pink-600 transition-colors duration-300">
-                    {product.shortTitle || product.title}
-                  </h3>
-                </Link>
-
-                {/* Rating */}
-                <div className="flex items-center gap-1">
-                  <div className="flex items-center">
-                    {renderStars(product.rating)}
-                  </div>
-                  <span className="text-xs text-gray-500 ml-1">
-                    ({product.rating})
-                  </span>
-                </div>
-
-                {/* Price */}
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-base sm:text-lg lg:text-xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
-                    ₹{product.price.toFixed(2)}
-                  </span>
-                  {product.originalPrice && (
-                    <span className="text-xs sm:text-sm text-gray-500 line-through">
-                      ₹{product.originalPrice.toFixed(2)}
-                    </span>
-                  )}
-                  {product.discount && (
-                    <span className="text-xs bg-green-100 text-green-600 font-medium px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full">
-                      Save {product.discount}%
-                    </span>
-                  )}
-                </div>
-
-                {/* Action Buttons */}
-                <div className="flex items-center gap-2 pt-1 sm:pt-2">
-                  <Link href={`/products/${product.id}`} className="flex-1">
-                    <Button className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white text-xs sm:text-sm py-2 sm:py-2.5 px-3 sm:px-4 rounded-lg sm:rounded-xl transition-all duration-300 flex items-center justify-center gap-1 sm:gap-2 hover:scale-105 transform shadow-lg">
-                      <svg
-                        className="w-3 h-3 sm:w-4 sm:h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M16 11V7a4 4 0 00-8 0v4M5 9h14l-1 12H6L5 9z"
-                        />
-                      </svg>
-                      <span className="hidden sm:inline">Add to Bag</span>
-                      <span className="sm:hidden">Add</span>
-                    </Button>
-                  </Link>
+                  {/* Remove from Wishlist Button */}
                   <button
                     onClick={() => removeFromWishlist(product.id)}
-                    className="p-2 sm:p-2.5 bg-gradient-to-r from-red-50 to-pink-50 border border-red-200 rounded-lg sm:rounded-xl text-red-500 hover:from-red-100 hover:to-pink-100 transition-all duration-300 hover:scale-105 transform shadow-md"
+                    className="absolute top-2 right-2 p-2 bg-white rounded-full text-red-500 hover:bg-red-500 hover:text-white transition-all duration-200 shadow-md"
                     title="Remove from wishlist"
                   >
                     <svg
-                      className="w-3 h-3 sm:w-4 sm:h-4"
+                      className="w-4 h-4"
                       fill="currentColor"
                       viewBox="0 0 24 24"
                     >
                       <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                     </svg>
                   </button>
+
+                  {/* Discount Badge */}
+                  {product.discount && (
+                    <div className="absolute top-2 left-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+                      {product.discount}% OFF
+                    </div>
+                  )}
+                </div>
+
+                {/* Product Info */}
+                <div className="p-4 space-y-3">
+                  <Link href={`/products/${product.id}`}>
+                    <h3 className="text-sm font-semibold text-gray-800 line-clamp-2 hover:text-pink-600 transition-colors duration-200">
+                      {product.shortTitle || product.title}
+                    </h3>
+                  </Link>
+
+                  {/* Rating */}
+                  <div className="flex items-center gap-1">
+                    <div className="flex items-center">
+                      {renderStars(product.rating)}
+                    </div>
+                    <span className="text-xs text-gray-500">
+                      ({product.rating})
+                    </span>
+                  </div>
+
+                  {/* Price */}
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg font-bold text-pink-600">
+                      ₹{product.price.toFixed(2)}
+                    </span>
+                    {product.originalPrice && (
+                      <span className="text-sm text-gray-500 line-through">
+                        ₹{product.originalPrice.toFixed(2)}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="pt-2">
+                    <Link href={`/products/${product.id}`}>
+                      <Button className="w-full bg-red-500 hover:bg-red-600 text-white text-sm py-2 px-4 rounded-lg transition-all duration-200 flex items-center justify-center gap-2">
+                        <svg
+                          className="w-4 h-4"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M16 11V7a4 4 0 00-8 0v4M5 9h14l-1 12H6L5 9z"
+                          />
+                        </svg>
+                        View Details
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
 
-      {/* Continue Shopping */}
-      {wishlistProducts.length > 0 && (
-        <div className="text-center mt-8 sm:mt-12 lg:mt-16 px-4">
-          <div className="bg-white/50 backdrop-blur-sm rounded-xl sm:rounded-2xl p-4 sm:p-6 lg:p-8 shadow-xl border border-white/20">
+          {/* Clear All Button - Below products */}
+          <div className="text-center mt-8 sm:mt-12">
+            <Button
+              onClick={clearWishlist}
+              className="bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-lg transition-all duration-200 flex items-center gap-2 mx-auto"
+            >
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                />
+              </svg>
+              Clear All Items
+            </Button>
+          </div>
+
+          {/* Continue Shopping */}
+
+           <div className="text-center mt-8 bg-white/50 backdrop-blur-sm rounded-xl sm:rounded-2xl p-4 sm:p-6 lg:p-8 border border-white/20">
             <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800 mb-3 sm:mb-4">
               Discover More Amazing Products
             </h3>

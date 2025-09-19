@@ -35,6 +35,7 @@ const CONSTANTS = {
 // Pre-computed styles for maximum performance
 const STYLES = {
   section: "py-16",
+  sectionBg: "bg-[rgba(243,239,236,0.76)]",
   container: "max-w-7xl mx-auto px-4",
   header: "text-left mb-12",
   titleContainer: "flex items-center mb-4",
@@ -577,8 +578,7 @@ const InstagramFollow = memo(
 
     return (
       <section
-        className={`${STYLES.section} ${className}`}
-        style={{ backgroundColor: "#FFFFFF" }}
+        className={`${STYLES.section} ${STYLES.sectionBg} ${className}`}
         {...props}
       >
         <div className={STYLES.container}>

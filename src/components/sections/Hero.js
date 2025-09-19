@@ -324,8 +324,6 @@ export default function Hero() {
           onChange={handlePageChange}
           color="primary"
           size="small"
-          hidePrevButton
-          hideNextButton
           sx={{
             "& .MuiPaginationItem-root": {
               color: "rgba(255, 255, 255, 0.6)",

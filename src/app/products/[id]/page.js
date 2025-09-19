@@ -30,6 +30,7 @@ import {
   LoadingSkeleton,
 } from "@/components";
 import ServiceBenefits from "@/components/sections/ServiceBenefits";
+import InstagramFollow from "@/components/sections/InstagramFollow";
 
 // Constants
 const DEFAULT_IMAGE =
@@ -442,6 +443,7 @@ function ProductDetailPage({ params }) {
         </div>
 
         <ServiceBenefits />
+        <InstagramFollow />
         {/* Footer - Full width and bottom */}
         <Footer />
 
