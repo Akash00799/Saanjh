@@ -66,24 +66,63 @@ const cartSlice = createSlice({
   reducers: {
     addItem(state, action) {
       const product = action.payload;
-      const existing = state.items.find(
-        (i) =>
-          i.id === product.id &&
-          i.selectedSize === product.selectedSize &&
-          i.selectedColor === product.selectedColor
+      console.log("Cart slice - adding item:", product);
+      console.log(
+        "Item details - ID:",
+        product.id,
+        "Size:",
+        product.selectedSize,
+        "Color:",
+        product.selectedColor
       );
+      console.log("Current cart items:", state.items);
+
+      const existing = state.items.find((i) => {
+        // Normalize values for comparison (trim whitespace, handle null/undefined)
+        const existingSize = (i.selectedSize || "").toString().trim();
+        const existingColor = (i.selectedColor || "").toString().trim();
+        const newSize = (product.selectedSize || "").toString().trim();
+        const newColor = (product.selectedColor || "").toString().trim();
+
+        const isMatch =
+          i.id === product.id &&
+          existingSize === newSize &&
+          existingColor === newColor;
+
+        console.log("Comparing items:");
+        console.log("Existing item:", {
+          id: i.id,
+          size: existingSize,
+          color: existingColor,
+        });
+        console.log("New item:", {
+          id: product.id,
+          size: newSize,
+          color: newColor,
+        });
+        console.log("Is match:", isMatch);
+        console.log("Size match:", existingSize === newSize);
+        console.log("Color match:", existingColor === newColor);
+
+        return isMatch;
+      });
 
       if (existing) {
         existing.quantity += product.quantity || 1;
+        console.log("Updated existing item quantity:", existing.quantity);
       } else {
-        state.items.push({
+        const newItem = {
           ...product,
           quantity: product.quantity || 1,
           addedAt: new Date().toISOString(),
-        });
+        };
+        state.items.push(newItem);
+        console.log("Added new item to cart:", newItem);
       }
 
       state.lastUpdated = new Date().toISOString();
+      console.log("Final cart items:", state.items);
+
       // Save to localStorage
       if (typeof window !== "undefined") {
         localStorage.setItem("cart", JSON.stringify(state.items));

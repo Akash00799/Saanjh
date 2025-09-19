@@ -4,6 +4,7 @@ import { memo, useCallback, useMemo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Button from "@/components/Button";
+import { createCartItem, CART_CONSTANTS } from "@/lib/cartHelpers";
 
 // Pre-computed constants for maximum performance
 const CONSTANTS = {
@@ -56,11 +57,11 @@ const CARD_STYLES = {
   discountText: "text-xs text-green-600 font-medium",
   actions: "flex items-center gap-2",
   addToCartButton:
-    "flex-1 text-white text-sm py-2 px-3 rounded-lg transition-all duration-300 flex items-center justify-center gap-1 hover:scale-105 hover:shadow-lg transform min-w-[160px]",
+    "flex-1 text-white text-sm py-2 px-3 rounded-lg transition-all duration-300 flex items-center justify-center gap-1 hover:scale-105 hover:shadow-lg transform min-w-[160px] cursor-pointer",
   wishlistButton:
-    "p-2 bg-white border rounded-lg transition-all duration-300 hover:scale-105 transform",
+    "p-2 bg-white border rounded-lg transition-all duration-300 hover:scale-105 transform cursor-pointer",
   shareButton:
-    "p-1.5 bg-white/90 rounded-full text-gray-700 hover:bg-white hover:scale-110 transition-all duration-200",
+    "p-1.5 bg-white/90 rounded-full text-gray-700 hover:bg-white hover:scale-110 transition-all duration-200 cursor-pointer",
 };
 
 // Pre-computed inline styles for maximum performance
@@ -73,8 +74,12 @@ const INLINE_STYLES = {
 
 // Pre-computed utility functions for maximum performance
 const UTILS = {
-  getProductImage: (product) =>
-    product.images?.[0] || product.image || CONSTANTS.PLACEHOLDER_IMAGE,
+  getProductImage: (product) => {
+    const image =
+      product.images?.[0] || product.image || CONSTANTS.PLACEHOLDER_IMAGE;
+    console.log("Product image for", product.id, ":", image);
+    return image;
+  },
   getProductTitle: (product) => product.shortTitle || product.title,
   getProductHref: (productId) => `/products/${productId}`,
   hasDiscount: (product) => product.discount && product.discount > 0,
@@ -84,12 +89,12 @@ const UTILS = {
     text: CONSTANTS.SHARE_TEXT,
     url: `${window.location.origin}/products/${product.id}`,
   }),
-  createCartItem: (product, size, quantity) => ({
-    ...product,
-    selectedSize: size,
-    quantity: quantity,
-    cartItemId: `${product.id}-${size}`,
-  }),
+  createCartItem: (product, size, quantity) => {
+    console.log("ProductCard - Creating cart item for product:", product.id);
+
+    // Create cart item with smart defaults
+    return createCartItem(product, size, null, quantity);
+  },
   getImageSizes: (viewMode) =>
     viewMode === "list"
       ? "96px"
@@ -283,6 +288,8 @@ const ProductActions = memo(
       (e) => {
         e.preventDefault();
         e.stopPropagation();
+
+        // Add product to cart with smart defaults
         onAddToCart(product);
       },
       [product, onAddToCart]
@@ -423,6 +430,13 @@ const ProductCard = memo(
               priority={false}
               loading="lazy"
               decoding="async"
+              onError={(e) => {
+                console.error("Image failed to load:", productData.image, e);
+                e.target.src = CONSTANTS.PLACEHOLDER_IMAGE;
+              }}
+              onLoad={() => {
+                console.log("Image loaded successfully:", productData.image);
+              }}
             />
             {discountBadge}
           </div>
@@ -457,6 +471,13 @@ const ProductCard = memo(
             priority={false}
             loading="lazy"
             decoding="async"
+            onError={(e) => {
+              console.error("Image failed to load:", productData.image, e);
+              e.target.src = CONSTANTS.PLACEHOLDER_IMAGE;
+            }}
+            onLoad={() => {
+              console.log("Image loaded successfully:", productData.image);
+            }}
           />
           {discountBadge}
           {shareButton}

@@ -1,4 +1,5 @@
 import Button from "@/components/Button";
+import Image from "next/image";
 
 const COLORS = {
   background: "#EF7F1B38",
@@ -42,10 +43,11 @@ export default function HeroBanner() {
 
           {/* Right Panel */}
           <div className="relative bg-white">
-            <img
+            <Image
               src="/Banner14.jpg"
               alt="Linen Saree with Ikat Print"
-              className="w-full h-full object-cover"
+              fill
+              className="object-cover"
             />
           </div>
         </div>

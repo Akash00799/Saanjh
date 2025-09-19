@@ -1,9 +1,14 @@
 "use client";
 
-import { useState, useMemo, useCallback, memo } from "react";
+import { useState, useMemo, useCallback, useEffect, memo } from "react";
 import { useCart, useWishlist } from "@/hooks/useRedux";
 import Toast from "@/components/Toast";
 import DeliveryReturnInfo from "@/components/DeliveryReturnInfo";
+import { createCartItem, CART_CONSTANTS } from "@/lib/cartHelpers";
+import {
+  processProductColors,
+  processProductSizes,
+} from "@/lib/productVariants";
 
 // Pre-computed constants for maximum performance
 const CONSTANTS = {
@@ -44,7 +49,7 @@ const STYLES = {
   colorSection: "mb-6",
   colorTitle: "text-lg font-semibold text-gray-800 mb-4",
   colorGrid: "flex space-x-4",
-  colorButton: "relative w-12 h-12 rounded-full border-2",
+  colorButton: "relative w-12 h-12 rounded-full border-2 cursor-pointer",
   colorButtonSelected: "ring-2 ring-blue-500 ring-offset-2",
   colorButtonUnselected: "hover:scale-110",
   colorCheck: "absolute inset-0 flex items-center justify-center",
@@ -53,7 +58,7 @@ const STYLES = {
   sizeTitle: "text-lg font-semibold text-gray-800 mb-4",
   sizeGrid: "grid grid-cols-3 sm:grid-cols-5 gap-3",
   sizeButton:
-    "px-4 py-3 text-center border-2 rounded-lg font-medium transition-all duration-200",
+    "px-4 py-3 text-center border-2 rounded-lg font-medium transition-all duration-200 cursor-pointer",
   sizeButtonSelected: "border-blue-500 bg-blue-50 text-blue-700",
   sizeButtonUnselected: "border-gray-200 hover:border-gray-300",
   sizeButtonUnavailable:
@@ -62,18 +67,18 @@ const STYLES = {
   quantityTitle: "text-lg font-semibold text-gray-800 mb-4",
   quantityContainer: "flex items-center space-x-4",
   quantityButton:
-    "w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors",
+    "w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors cursor-pointer",
   quantityInput:
     "w-16 text-center border border-gray-300 rounded-lg py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
   actionButtons: "flex space-x-4 mb-6",
   addToCartButton:
-    "w-full bg-[#04465E] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#033a4f] transition-colors duration-200 flex items-center justify-center space-x-2",
+    "w-full bg-[#04465E] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#033a4f] transition-colors duration-200 flex items-center justify-center space-x-2 cursor-pointer",
   wishlistButton:
-    "flex items-center space-x-2 text-red-600 hover:text-red-700 transition-colors",
+    "flex items-center space-x-2 text-red-600 hover:text-red-700 transition-colors cursor-pointer",
   wishlistIcon: "w-5 h-5",
   wishlistText: "text-sm font-medium",
   shareButton:
-    "flex items-center space-x-2 text-blue-600 hover:text-blue-700 transition-colors",
+    "flex items-center space-x-2 text-blue-600 hover:text-blue-700 transition-colors cursor-pointer",
   shareIcon: "w-5 h-5",
   shareText: "text-sm font-medium",
   actionButtonsContainer: "flex items-center space-x-6",
@@ -145,13 +150,17 @@ const ColorButton = memo(({ color, isSelected, onSelect, index }) => {
     onSelect(index);
   }, [index, onSelect]);
 
-  const buttonClasses = useMemo(
-    () =>
-      `${STYLES.colorButton} ${color.class} ${
-        isSelected ? STYLES.colorButtonSelected : STYLES.colorButtonUnselected
-      }`,
-    [color.class, isSelected]
-  );
+  const buttonClasses = useMemo(() => {
+    const classes = `${STYLES.colorButton} ${color.class} ${
+      isSelected ? STYLES.colorButtonSelected : STYLES.colorButtonUnselected
+    }`;
+    console.log(`ColorButton classes for ${color.name}:`, {
+      colorName: color.name,
+      colorClass: color.class,
+      finalClasses: classes,
+    });
+    return classes;
+  }, [color.class, color.name, isSelected]);
 
   return (
     <button
@@ -159,6 +168,10 @@ const ColorButton = memo(({ color, isSelected, onSelect, index }) => {
       className={buttonClasses}
       aria-label={`Select ${color.name} color`}
       type="button"
+      style={{
+        backgroundColor: color.hex,
+        border: isSelected ? "2px solid #000" : "1px solid #ccc",
+      }}
     >
       {isSelected && (
         <div className={STYLES.colorCheck}>
@@ -297,6 +310,12 @@ const ProductInfo = memo(
     isInWishlist = null,
     productUrl = "",
     className = "",
+    selectedColor: propSelectedColor = null,
+    selectedSize: propSelectedSize = null,
+    quantity: propQuantity = null,
+    onColorSelect = null,
+    onSizeSelect = null,
+    onQuantityChange = null,
     ...props
   }) => {
     const { addToCart } = useCart();
@@ -307,9 +326,13 @@ const ProductInfo = memo(
     } = useWishlist();
 
     // State management
-    const [selectedColor, setSelectedColor] = useState(0);
-    const [selectedSize, setSelectedSize] = useState("");
-    const [quantity, setQuantity] = useState(CONSTANTS.DEFAULT_QUANTITY);
+    const [selectedColor, setSelectedColor] = useState(
+      propSelectedColor !== null ? propSelectedColor : 0
+    );
+    const [selectedSize, setSelectedSize] = useState(propSelectedSize || "");
+    const [quantity, setQuantity] = useState(
+      propQuantity !== null ? propQuantity : CONSTANTS.DEFAULT_QUANTITY
+    );
     const [toast, setToast] = useState({
       show: false,
       message: "",
@@ -317,28 +340,81 @@ const ProductInfo = memo(
     });
 
     // Pre-computed product data for maximum performance
-    const productColors = useMemo(
-      () =>
-        product?.colors || [
-          { id: 1, name: "Black", class: "bg-black" },
-          { id: 2, name: "White", class: "bg-white border border-gray-300" },
-          { id: 3, name: "Blue", class: "bg-blue-500" },
-          { id: 4, name: "Red", class: "bg-red-500" },
-        ],
-      [product?.colors]
-    );
+    const productColors = useMemo(() => {
+      console.log("=== PRODUCT COLORS DEBUG ===");
+      console.log("ProductInfo - Product colors check:", {
+        hasProduct: !!product,
+        productId: product?.id,
+        productColors: product?.colors,
+        colorsLength: product?.colors?.length,
+        willUseFallback: !(product?.colors?.length > 0),
+      });
 
-    const productSizes = useMemo(
-      () =>
-        product?.sizes || [
-          { id: 1, name: "S", available: true },
-          { id: 2, name: "M", available: true },
-          { id: 3, name: "L", available: true },
-          { id: 4, name: "XL", available: true },
-          { id: 5, name: "XXL", available: true },
-        ],
-      [product?.sizes]
-    );
+      // Debug the actual product colors
+      if (product?.colors) {
+        console.log(
+          "ProductInfo - Raw product colors from database:",
+          product.colors
+        );
+        console.log(
+          "ProductInfo - Actual product colors:",
+          product.colors.map((c) => ({ id: c.id, name: c.name }))
+        );
+      }
+
+      // Debug the entire product object to see where the extra colors are coming from
+      if (product) {
+        console.log("ProductInfo - Full product object:", {
+          id: product.id,
+          title: product.title,
+          colorsCount: product.colors?.length,
+          colors: product.colors,
+          sizesCount: product.sizes?.length,
+          sizes: product.sizes,
+        });
+
+        // Show exactly what colors will be displayed
+        console.log(
+          "ProductInfo - Colors that will be displayed:",
+          product.colors?.map((c) => c.name) || []
+        );
+        console.log(
+          "ProductInfo - Sizes that will be displayed:",
+          product.sizes?.map((s) => s.name) || []
+        );
+      }
+
+      // Process colors using the dynamic system
+      const processedColors = processProductColors(product?.colors);
+
+      console.log(
+        "ProductInfo - Processed colors:",
+        processedColors.map((c) => c.name)
+      );
+      console.log("ProductInfo - Colors count:", processedColors.length);
+      console.log("=== END PRODUCT COLORS DEBUG ===");
+
+      return processedColors;
+    }, [product?.colors]);
+
+    const productSizes = useMemo(() => {
+      console.log("=== PRODUCT SIZES DEBUG ===");
+      console.log(
+        "ProductInfo - Raw product sizes from database:",
+        product?.sizes
+      );
+      // Process sizes using the dynamic system
+      const processedSizes = processProductSizes(product?.sizes);
+
+      console.log(
+        "ProductInfo - Processed sizes:",
+        processedSizes.map((s) => s.name)
+      );
+      console.log("ProductInfo - Sizes count:", processedSizes.length);
+      console.log("=== END PRODUCT SIZES DEBUG ===");
+
+      return processedSizes;
+    }, [product?.sizes]);
 
     const discountPercentage = useMemo(
       () => UTILS.calculateDiscount(product?.originalPrice, product?.price),
@@ -352,12 +428,39 @@ const ProductInfo = memo(
 
     // Optimized event handlers
     const handleAddToCart = useCallback(() => {
-      const cartItem = {
-        ...product,
-        quantity,
-        selectedColor: productColors[selectedColor]?.name,
-        selectedSize: selectedSize,
-      };
+      console.log("ProductInfo - Adding product to cart:", product.id);
+      console.log("ProductInfo - Selected color index:", selectedColor);
+      console.log("ProductInfo - Selected size:", selectedSize);
+      console.log("ProductInfo - Product colors (original):", product?.colors);
+      console.log("ProductInfo - Product colors (processed):", productColors);
+      console.log(
+        "ProductInfo - Selected color name:",
+        productColors[selectedColor]?.name
+      );
+
+      // Check if user has selected size (required for all products)
+      if (productSizes.length > 0 && !selectedSize) {
+        alert("Please select a size before adding to cart");
+        return;
+      }
+
+      // Check if user has selected color (only if product has colors)
+      if (
+        productColors.length > 0 &&
+        (!productColors[selectedColor] || selectedColor >= productColors.length)
+      ) {
+        alert("Please select a color before adding to cart");
+        return;
+      }
+
+      const cartItem = createCartItem(
+        product,
+        selectedSize, // Pass the actual selected size
+        productColors.length > 0 ? productColors[selectedColor]?.name : null, // Pass the actual selected color or null if no colors
+        quantity
+      );
+
+      console.log("ProductInfo - Created cart item:", cartItem);
 
       if (onAddToCart) {
         onAddToCart(cartItem);
@@ -433,27 +536,80 @@ const ProductInfo = memo(
       }
     }, [product, productUrl]);
 
-    const handleQuantityChange = useCallback((newQuantity) => {
-      setQuantity(UTILS.validateQuantity(newQuantity));
-    }, []);
-
-    const handleColorSelect = useCallback((index) => {
-      setSelectedColor(index);
-    }, []);
-
-    const handleSizeSelect = useCallback((sizeName) => {
-      setSelectedSize(sizeName);
-    }, []);
-
-    // Set default size when product loads
-    useMemo(() => {
-      if (productSizes?.length && !selectedSize) {
-        const firstAvailableSize = productSizes.find((size) => size.available);
-        if (firstAvailableSize) {
-          setSelectedSize(firstAvailableSize.name);
+    const handleQuantityChange = useCallback(
+      (newQuantity) => {
+        const validatedQuantity = UTILS.validateQuantity(newQuantity);
+        setQuantity(validatedQuantity);
+        if (onQuantityChange) {
+          onQuantityChange(validatedQuantity);
         }
+      },
+      [onQuantityChange]
+    );
+
+    const handleColorSelect = useCallback(
+      (index) => {
+        console.log(
+          "ProductInfo - Color selected:",
+          index,
+          "Color name:",
+          productColors[index]?.name
+        );
+        setSelectedColor(index);
+        if (onColorSelect) {
+          onColorSelect(index);
+        }
+      },
+      [productColors, onColorSelect]
+    );
+
+    const handleSizeSelect = useCallback(
+      (sizeName) => {
+        console.log("ProductInfo - Size selected:", sizeName);
+        setSelectedSize(sizeName);
+        if (onSizeSelect) {
+          onSizeSelect(sizeName);
+        }
+      },
+      [onSizeSelect]
+    );
+
+    // Reset selected color when product changes - no default
+    useEffect(() => {
+      setSelectedColor(0); // Reset to first index but don't auto-select
+    }, [product?.id]);
+
+    // Sync with props when they change
+    useEffect(() => {
+      if (propSelectedColor !== null) {
+        setSelectedColor(propSelectedColor);
       }
-    }, [productSizes, selectedSize]);
+    }, [propSelectedColor]);
+
+    useEffect(() => {
+      if (propSelectedSize !== null) {
+        setSelectedSize(propSelectedSize);
+      }
+    }, [propSelectedSize]);
+
+    useEffect(() => {
+      if (propQuantity !== null) {
+        setQuantity(propQuantity);
+      }
+    }, [propQuantity]);
+
+    // Debug current state
+    useEffect(() => {
+      console.log("ProductInfo - Current state:", {
+        selectedColor,
+        selectedSize,
+        productColors: productColors.map((c) => c.name),
+        selectedColorName: productColors[selectedColor]?.name,
+      });
+    }, [selectedColor, selectedSize, productColors]);
+
+    // No default size - user must select explicitly
+    // Removed default size setting
 
     return (
       <>
@@ -594,37 +750,82 @@ const ProductInfo = memo(
           {/* Separator Line */}
           <div className={STYLES.separator}></div>
 
-          {/* Color Selection */}
-          <div className={STYLES.colorSection}>
-            <h3 className={STYLES.colorTitle}>Choose a Color</h3>
-            <div className={STYLES.colorGrid}>
-              {productColors.map((color, index) => (
-                <ColorButton
-                  key={color.id}
-                  color={color}
-                  isSelected={selectedColor === index}
-                  onSelect={handleColorSelect}
-                  index={index}
-                />
-              ))}
+          {/* Color Selection - Only show if product has colors */}
+          {productColors.length > 0 && (
+            <div className={STYLES.colorSection}>
+              <h3 className={STYLES.colorTitle}>
+                Choose a Color ({productColors.length} available)
+              </h3>
+              <div className={STYLES.colorGrid}>
+                {productColors.map((color, index) => {
+                  console.log(`Rendering color ${index}:`, {
+                    id: color.id,
+                    name: color.name,
+                    class: color.class,
+                    hex: color.hex,
+                  });
+                  return (
+                    <ColorButton
+                      key={color.id}
+                      color={color}
+                      isSelected={selectedColor === index}
+                      onSelect={handleColorSelect}
+                      index={index}
+                    />
+                  );
+                })}
+              </div>
+              <p className="text-xs text-gray-500 mt-2">
+                Available colors: {productColors.map((c) => c.name).join(", ")}
+              </p>
             </div>
-          </div>
+          )}
 
-          {/* Size Selection */}
-          <div className={STYLES.sizeSection}>
-            <h3 className={STYLES.sizeTitle}>Choose a Size</h3>
-            <div className={STYLES.sizeGrid}>
-              {productSizes.map((size) => (
-                <SizeButton
-                  key={size.id}
-                  size={size}
-                  isSelected={selectedSize === size.name}
-                  isAvailable={size.available}
-                  onSelect={handleSizeSelect}
-                />
-              ))}
+          {/* Show message if no colors available */}
+          {productColors.length === 0 && (
+            <div className={STYLES.colorSection}>
+              <h3 className={STYLES.colorTitle}>Color</h3>
+              <p className="text-gray-500 text-sm">
+                No color options available for this product
+              </p>
             </div>
-          </div>
+          )}
+
+          {/* Size Selection - Only show if product has sizes */}
+          {productSizes.length > 0 && (
+            <div className={STYLES.sizeSection}>
+              <h3 className={STYLES.sizeTitle}>
+                Choose a Size ({productSizes.length} available)
+              </h3>
+              <div className={STYLES.sizeGrid}>
+                {productSizes.map((size) => {
+                  console.log(`Rendering size:`, size);
+                  return (
+                    <SizeButton
+                      key={size.id}
+                      size={size}
+                      isSelected={selectedSize === size.name}
+                      isAvailable={size.available}
+                      onSelect={handleSizeSelect}
+                    />
+                  );
+                })}
+              </div>
+              <p className="text-xs text-gray-500 mt-2">
+                Available sizes: {productSizes.map((s) => s.name).join(", ")}
+              </p>
+            </div>
+          )}
+
+          {/* Show message if no sizes available */}
+          {productSizes.length === 0 && (
+            <div className={STYLES.sizeSection}>
+              <h3 className={STYLES.sizeTitle}>Size</h3>
+              <p className="text-gray-500 text-sm">
+                No size options available for this product
+              </p>
+            </div>
+          )}
 
           {/* Quantity Selection */}
           <div className={STYLES.quantitySection}>

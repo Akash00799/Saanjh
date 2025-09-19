@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   useCallback,
   useMemo,
@@ -27,7 +28,7 @@ const BANNER_STYLES = {
     "!bg-white !text-black hover:!bg-gray-100 !px-12 !py-4 !text-xl !font-black !rounded-none !border-white !shadow-lg hover:!scale-105 !transform !min-w-[300px]",
   animatedShape: "w-6 h-6 bg-white opacity-80",
   bannerImage: "absolute inset-0",
-  image: "w-full h-full object-cover",
+  image: "w-full h-full object-cover object-top",
 };
 
 // Pre-computed content for better performance
@@ -67,9 +68,10 @@ const DEFAULT_HANDLERS = {
 // Highly optimized memoized components
 const BannerImage = memo(() => (
   <div className={BANNER_STYLES.bannerImage}>
-    <img
+    <Image
       src={BANNER_CONTENT.image.src}
       alt={BANNER_CONTENT.image.alt}
+      fill
       className={BANNER_STYLES.image}
       loading="lazy"
       decoding="async"

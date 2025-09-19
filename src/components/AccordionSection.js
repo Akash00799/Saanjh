@@ -13,7 +13,7 @@ const CONSTANTS = {
 const STYLES = {
   container: "border-b border-gray-200 last:border-b-0",
   button:
-    "w-full flex items-center justify-between py-4 px-1 text-left hover:bg-gray-50 transition-colors duration-200",
+    "w-full flex items-center justify-between py-4 px-1 text-left hover:bg-gray-50 transition-colors duration-200 cursor-pointer",
   title: "text-lg font-semibold text-gray-800",
   icon: "text-gray-500 transition-transform duration-200",
   iconRotated: "rotate-180",

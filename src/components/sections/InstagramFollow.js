@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, memo, useCallback, useMemo, useEffect } from "react";
+import Image from "next/image";
 
 // Pre-computed constants for maximum performance
 const CONSTANTS = {
@@ -287,7 +288,7 @@ const InstagramCard = memo(({ post, onPostClick }) => {
       aria-label={`View Instagram post: ${post.title}`}
     >
       <div className="relative w-full h-full">
-        <img {...imageProps} />
+        <Image {...imageProps} fill className={STYLES.image} alt={imageProps.alt} />
 
         <div className={STYLES.overlay}>{overlayContent}</div>
       </div>

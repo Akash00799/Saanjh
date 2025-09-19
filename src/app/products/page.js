@@ -12,6 +12,7 @@ import {
 import { useSearchParams } from "next/navigation";
 import { useProducts, useCart, useWishlist } from "@/hooks/useRedux";
 import { MOCK_PRODUCTS } from "@/data/products";
+import { createCartItem, CART_CONSTANTS } from "@/lib/cartHelpers";
 import ProductGrid from "@/components/ProductGrid";
 import ProductFilters from "@/components/ProductFilters";
 import Footer from "@/components/Footer";
@@ -201,22 +202,7 @@ const UTILS = {
     }
   },
 
-  // Cart utilities
-  createCartItem: (
-    product,
-    size = CONSTANTS.DEFAULT_SIZE,
-    quantity = CONSTANTS.DEFAULT_QUANTITY
-  ) => ({
-    id: `${product.id}-${size}`,
-    productId: product.id,
-    name: product.name,
-    price: product.price,
-    image: product.images[0],
-    size,
-    quantity,
-    brand: product.brand,
-    category: product.category,
-  }),
+  // Cart utilities - now using unified createCartItem from cartHelpers
 
   // Header content utilities
   getHeaderContent: (
@@ -355,7 +341,16 @@ const ProductsPageContent = memo(() => {
   // Highly optimized add to cart function with useCallback
   const handleAddToCart = useCallback(
     (product) => {
-      const cartItem = UTILS.createCartItem(product);
+      console.log("Products page - Adding product to cart:", product.id);
+
+      // Create cart item with smart defaults
+      const cartItem = createCartItem(
+        product,
+        null, // selectedSize - will use first available if product has sizes
+        null, // selectedColor - will use first available if product has colors
+        CART_CONSTANTS.DEFAULT_QUANTITY
+      );
+      console.log("Products page - Created cart item:", cartItem);
       addToCart(cartItem);
     },
     [addToCart]

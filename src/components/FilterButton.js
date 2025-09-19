@@ -13,9 +13,9 @@ const CONSTANTS = {
 // Pre-computed styles for maximum performance
 const BUTTON_STYLES = {
   desktop:
-    "p-2 border border-gray-300 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors duration-200",
+    "p-2 border border-gray-300 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors duration-200 cursor-pointer",
   mobile:
-    "flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200",
+    "flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 cursor-pointer",
   icon: "w-4 h-4",
 };
 

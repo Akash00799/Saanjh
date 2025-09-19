@@ -300,4 +300,6 @@ FormGroup.displayName = "FormGroup";
 
 // Export all form components
 export { FormField, FormSelect, FormTextarea, FormGroup };
-export default { FormField, FormSelect, FormTextarea, FormGroup };
+
+const FormComponents = { FormField, FormSelect, FormTextarea, FormGroup };
+export default FormComponents;

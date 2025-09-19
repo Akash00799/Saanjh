@@ -92,3 +92,39 @@ export const useFilteredProducts = (filters = {}) => {
     isLoading: !products.length,
   };
 };
+
+// Hook for popular products (for Our Latest Products section)
+export const usePopularProducts = (limit = 5) => {
+  const products = useSelector(selectProducts);
+
+  const popularProducts = useMemo(() => {
+    if (!products.length) return [];
+
+    // Sort by popularity (rating * reviewCount for better popularity calculation)
+    const sortedProducts = [...products].sort((a, b) => {
+      const aPopularity = (a.rating || 0) * (a.reviewCount || 0);
+      const bPopularity = (b.rating || 0) * (b.reviewCount || 0);
+      return bPopularity - aPopularity; // Descending order
+    });
+
+    const popular = sortedProducts.slice(0, limit);
+    console.log(
+      "Popular products selected:",
+      popular.map((p) => ({
+        id: p.id,
+        title: p.shortTitle || p.title,
+        rating: p.rating,
+        reviewCount: p.reviewCount,
+        popularity: (p.rating || 0) * (p.reviewCount || 0),
+      }))
+    );
+
+    return popular;
+  }, [products, limit]);
+
+  return {
+    products: popularProducts,
+    isLoading: !products.length,
+    totalCount: popularProducts.length,
+  };
+};

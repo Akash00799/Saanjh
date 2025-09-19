@@ -1,5 +1,6 @@
 import { forwardRef, memo, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 
 // Pre-computed styles for better performance
 const AVATAR_SIZES = {
@@ -109,11 +110,12 @@ const Avatar = memo(
       return (
         <div ref={ref} className={avatarStyles} {...props}>
           {src && !imageError ? (
-            <img
+            <Image
               src={src}
               alt={alt}
+              fill
               className={cn(
-                "w-full h-full object-cover",
+                "object-cover",
                 variant === "circle"
                   ? "rounded-full"
                   : variant === "square"
@@ -325,7 +327,7 @@ const StatusAvatar = memo(
           sizeMap[size],
           statusStyles
         );
-      }, [status, size]);
+      }, [size, statusStyles]);
 
       return (
         <div ref={ref} className={cn("relative", className)} {...props}>

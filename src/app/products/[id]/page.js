@@ -47,7 +47,11 @@ const MemoizedImage = memo(({ src, alt, className, ...props }) => (
 MemoizedImage.displayName = "MemoizedImage";
 
 const MemoizedButton = memo(({ children, className, onClick, ...props }) => (
-  <button className={className} onClick={onClick} {...props}>
+  <button
+    className={`${className} cursor-pointer`}
+    onClick={onClick}
+    {...props}
+  >
     {children}
   </button>
 ));
@@ -146,16 +150,8 @@ function ProductDetailPage({ params }) {
     [productImages.length]
   );
 
-  // Optimized color and size data
-  const productColors = useMemo(
-    () => [
-      { id: 1, name: "Pink", class: "bg-pink-200" },
-      { id: 2, name: "Blue", class: "bg-blue-200" },
-      { id: 3, name: "Green", class: "bg-green-200" },
-      { id: 4, name: "Yellow", class: "bg-yellow-200" },
-    ],
-    []
-  );
+  // Optimized color and size data - use actual product data
+  const productColors = useMemo(() => product?.colors || [], [product?.colors]);
 
   const productSizes = useMemo(
     () =>
@@ -170,20 +166,21 @@ function ProductDetailPage({ params }) {
 
   // Optimized event handlers
   const handleAddToCart = useCallback(() => {
+    console.log("Product page - Adding to cart:", {
+      productId: product?.id,
+      selectedColor,
+      selectedSize,
+      colorName: product?.colors?.[selectedColor]?.name,
+      quantity,
+    });
+
     addToCart({
       ...product,
       quantity,
-      selectedColor: productColors[selectedColor]?.name,
+      selectedColor: product?.colors?.[selectedColor]?.name,
       selectedSize: selectedSize,
     });
-  }, [
-    addToCart,
-    product,
-    quantity,
-    selectedColor,
-    selectedSize,
-    productColors,
-  ]);
+  }, [addToCart, product, quantity, selectedColor, selectedSize]);
 
   const handleQuantityChange = useCallback((newQuantity) => {
     setQuantity(Math.max(1, Math.min(99, newQuantity)));
@@ -293,11 +290,7 @@ function ProductDetailPage({ params }) {
 
               {/* Right Side - Product Details */}
               <ProductInfo
-                product={{
-                  ...product,
-                  colors: productColors,
-                  sizes: productSizes,
-                }}
+                product={product}
                 onAddToCart={handleAddToCart}
                 onAddToWishlist={addToWishlist}
                 onRemoveFromWishlist={removeFromWishlist}
@@ -305,6 +298,12 @@ function ProductDetailPage({ params }) {
                 productUrl={
                   typeof window !== "undefined" ? window.location.href : ""
                 }
+                selectedColor={selectedColor}
+                selectedSize={selectedSize}
+                quantity={quantity}
+                onColorSelect={setSelectedColor}
+                onSizeSelect={setSelectedSize}
+                onQuantityChange={setQuantity}
               />
             </div>
 

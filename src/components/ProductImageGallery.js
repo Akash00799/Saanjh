@@ -22,13 +22,13 @@ const STYLES = {
   thumbnails: "space-y-3",
   thumbnailGrid: "flex justify-center space-x-3",
   thumbnailButton:
-    "flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 bg-gray-50 flex items-center justify-center",
+    "flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 bg-gray-50 flex items-center justify-center cursor-pointer",
   thumbnailButtonSelected: "border-blue-500 ring-2 ring-blue-200",
   thumbnailButtonUnselected: "border-gray-200 hover:border-gray-300",
   thumbnailImage: "object-contain max-w-full max-h-full",
   pagination: "flex justify-center space-x-2",
   paginationButton:
-    "px-3 py-1 text-sm bg-gray-200 text-gray-600 rounded-md hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed",
+    "px-3 py-1 text-sm bg-gray-200 text-gray-600 rounded-md hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer",
   paginationInfo: "text-sm text-gray-500 flex items-center",
 };
 
@@ -232,7 +232,7 @@ const ProductImageGallery = memo(
 
           {/* Heart Icon */}
           <button
-            className={STYLES.heartButton}
+            className={`${STYLES.heartButton} cursor-pointer`}
             aria-label="Add to wishlist"
             type="button"
           >

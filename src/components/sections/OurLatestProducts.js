@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useEffect, memo, useCallback, useMemo, useRef } from "react";
-import { useProducts, useCart, useWishlist } from "@/hooks/useRedux";
-import { MOCK_PRODUCTS } from "@/data/products";
+import { useCart, useWishlist } from "@/hooks/useRedux";
+import { usePopularProducts } from "@/hooks/useProducts";
 import ProductCard from "@/components/ProductCard";
+import { createCartItem, CART_CONSTANTS } from "@/lib/cartHelpers";
 
 // Pre-computed constants for maximum performance
 const CONSTANTS = {
@@ -30,9 +31,7 @@ const INLINE_STYLES = {
   section: { backgroundColor: CONSTANTS.SECTION_BACKGROUND },
 };
 
-// Pre-computed product data extraction for maximum performance
-const getHomePageProducts = () =>
-  MOCK_PRODUCTS.slice(0, CONSTANTS.HOME_PRODUCTS_COUNT);
+// This function is no longer needed as we'll use usePopularProducts hook
 
 // Pre-computed wishlist utilities for maximum performance
 const WISHLIST_UTILS = {
@@ -62,21 +61,13 @@ const WISHLIST_UTILS = {
 
 // Main highly optimized component
 function OurLatestProducts() {
-  const { setProducts } = useProducts();
   const { addToCart } = useCart();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
-  const initializedRef = useRef(false);
 
-  // Pre-computed products data for maximum performance
-  const products = useMemo(() => getHomePageProducts(), []);
-
-  // Initialize Redux store with products data - runs only once
-  useEffect(() => {
-    if (!initializedRef.current) {
-      setProducts(MOCK_PRODUCTS);
-      initializedRef.current = true;
-    }
-  }, [setProducts]);
+  // Get popular products using the new hook
+  const { products, isLoading } = usePopularProducts(
+    CONSTANTS.HOME_PRODUCTS_COUNT
+  );
 
   // Highly optimized wishlist functions with useCallback
   const toggleWishlist = useCallback(
@@ -96,12 +87,17 @@ function OurLatestProducts() {
   // Highly optimized add to cart function with useCallback
   const handleAddToCart = useCallback(
     (product) => {
-      const cartItem = {
-        ...product,
-        selectedSize: CONSTANTS.DEFAULT_SIZE,
-        quantity: CONSTANTS.DEFAULT_QUANTITY,
-        cartItemId: `${product.id}-${CONSTANTS.DEFAULT_SIZE}`,
-      };
+      console.log("OurLatestProducts - Adding product to cart:", product.id);
+
+      // Create cart item with smart defaults
+      const cartItem = createCartItem(
+        product,
+        null, // selectedSize - will use first available if product has sizes
+        null, // selectedColor - will use first available if product has colors
+        CART_CONSTANTS.DEFAULT_QUANTITY
+      );
+
+      console.log("OurLatestProducts - Created cart item:", cartItem);
       addToCart(cartItem);
     },
     [addToCart]
@@ -110,6 +106,26 @@ function OurLatestProducts() {
   // Pre-computed section style for maximum performance
   const sectionStyle = useMemo(() => INLINE_STYLES.section, []);
 
+  // Show loading state if products are still loading
+  if (isLoading) {
+    return (
+      <section className={SECTION_STYLES.container} style={sectionStyle}>
+        <div className={SECTION_STYLES.innerContainer}>
+          <div className={SECTION_STYLES.header}>
+            <h2 className={SECTION_STYLES.title}>Our Latest Products</h2>
+            <p className={SECTION_STYLES.description}>
+              Discover our most popular and trending pieces that are perfect for
+              your wardrobe.
+            </p>
+          </div>
+          <div className="flex justify-center items-center py-12">
+            <div className="w-8 h-8 border-4 border-gray-200 border-t-blue-600 rounded-full animate-spin"></div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className={SECTION_STYLES.container} style={sectionStyle}>
       <div className={SECTION_STYLES.innerContainer}>
@@ -117,8 +133,8 @@ function OurLatestProducts() {
         <div className={SECTION_STYLES.header}>
           <h2 className={SECTION_STYLES.title}>Our Latest Products</h2>
           <p className={SECTION_STYLES.description}>
-            Discover our newest arrivals and trending pieces that are perfect
-            for your wardrobe.
+            Discover our most popular and trending pieces that are perfect for
+            your wardrobe.
           </p>
         </div>
 

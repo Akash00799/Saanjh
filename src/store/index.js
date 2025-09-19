@@ -2,7 +2,7 @@
 
 import { configureStore } from "@reduxjs/toolkit";
 import { Provider } from "react-redux";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import cartReducer from "@/store/cartSlice";
 import productsReducer from "@/store/productsSlice";
 import profileReducer from "@/store/profileSlice";
@@ -47,6 +47,8 @@ function persistWishlist(items) {
 }
 
 export function ReduxProvider({ children }) {
+  const [isHydrated, setIsHydrated] = useState(false);
+
   useEffect(() => {
     // Initialize wishlist from localStorage
     try {
@@ -67,8 +69,22 @@ export function ReduxProvider({ children }) {
       persistCart(state.cart.items);
       persistWishlist(state.wishlist.items);
     });
+
+    setIsHydrated(true);
     return unsubscribe;
   }, []);
+
+  // Don't render until hydrated to prevent hydration mismatch
+  if (!isHydrated) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-gray-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   return <Provider store={store}>{children}</Provider>;
 }

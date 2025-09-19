@@ -556,7 +556,7 @@ const EmptyCartAnimation = memo(() => {
                 💡 Pro Tip
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed">
-                Add items to your cart by clicking the "Add to Cart" button on
+                Add items to your cart by clicking the &quot;Add to Cart&quot; button on
                 any product. You can also save items to your wishlist for later!
               </p>
             </div>

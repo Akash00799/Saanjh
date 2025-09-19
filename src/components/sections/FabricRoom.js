@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, memo, useCallback } from "react";
+import Image from "next/image";
 
 // Ultra-optimized constants
 const SECTION_CLASSES = "py-16";
@@ -54,13 +55,12 @@ const NavArrow = memo(({ direction, onClick }) => (
 const FabricCard = memo(({ fabric }) => (
   <div className="group relative bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
     <div className={`relative ${CARD_HEIGHT}`}>
-      <img
+      <Image
         src={fabric.imageSrc}
         alt={fabric.name}
-        className="w-full h-full object-cover object-center"
+        fill
+        className="object-cover object-center"
         style={{
-          width: "100%",
-          height: "100%",
           objectFit: "cover",
           objectPosition: "center",
         }}
@@ -85,16 +85,11 @@ const FabricBanner = memo(() => (
     <div
       className={`relative ${BANNER_HEIGHT} rounded-2xl overflow-hidden cursor-pointer`}
     >
-      <img
+      <Image
         src="/fabricbanner.jpg"
         alt="The Fabric Room"
-        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-        style={{
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          objectPosition: "center",
-        }}
+        fill
+        className="object-cover transition-transform duration-700 group-hover:scale-110"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-transparent to-black/20 opacity-0 group-hover:opacity-100 transition-all duration-700"></div>
       <div className="absolute inset-0 overflow-hidden">

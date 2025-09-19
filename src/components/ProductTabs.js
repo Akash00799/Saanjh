@@ -14,7 +14,7 @@ const STYLES = {
   tabNav: "border-b border-gray-200",
   tabList: "flex space-x-8",
   tabButton:
-    "py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200",
+    "py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 cursor-pointer",
   tabButtonActive: "border-blue-500 text-blue-600",
   tabButtonInactive: "border-transparent text-gray-600 hover:text-gray-800",
   tabContent: "py-8",

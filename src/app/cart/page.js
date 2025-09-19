@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useCart, useProfile } from "@/hooks/useRedux";
+import { useHydration } from "@/hooks/useHydration";
 import Button from "@/components/Button";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,6 +21,7 @@ export default function CartPage() {
   const [couponCode, setCouponCode] = useState("");
   const [showCouponModal, setShowCouponModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
+  const isHydrated = useHydration();
 
   // Enhanced coupon data with profile integration
   const availableCoupons = [
@@ -102,9 +104,15 @@ export default function CartPage() {
     setShowDeleteConfirm(null);
   };
 
-  const handleConfirmDelete = (itemId, selectedSize, selectedColor) => {
-    removeFromCart(itemId, selectedSize, selectedColor);
-    setShowDeleteConfirm(null);
+  const handleConfirmDelete = () => {
+    if (showDeleteConfirm) {
+      removeFromCart(
+        showDeleteConfirm.id,
+        showDeleteConfirm.selectedSize,
+        showDeleteConfirm.selectedColor
+      );
+      setShowDeleteConfirm(null);
+    }
   };
 
   const handleCancelDelete = () => {
@@ -120,7 +128,9 @@ export default function CartPage() {
       setCouponCode("");
       setShowCouponModal(false);
     } else {
-      alert("Invalid coupon code or minimum order amount not met");
+      if (typeof window !== "undefined") {
+        alert("Invalid coupon code or minimum order amount not met");
+      }
     }
   };
 
@@ -129,19 +139,51 @@ export default function CartPage() {
   };
 
   const handleClearCart = () => {
-    if (window.confirm("Are you sure you want to clear your cart?")) {
+    if (
+      typeof window !== "undefined" &&
+      window.confirm("Are you sure you want to clear your cart?")
+    ) {
       clearCartItems();
     }
   };
 
   const handlePlaceOrder = () => {
     if (cartItems.length === 0) {
-      alert("Your cart is empty!");
+      if (typeof window !== "undefined") {
+        alert("Your cart is empty!");
+      }
       return;
     }
     // Here you would typically navigate to checkout
-    alert("Redirecting to checkout...");
+    if (typeof window !== "undefined") {
+      alert("Redirecting to checkout...");
+    }
   };
+
+  // Show loading state during hydration
+  if (!isHydrated) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-gray-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading cart...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Debug cart items
+  console.log("Cart items in page:", cartItems);
+  console.log(
+    "Cart items details:",
+    cartItems.map((item) => ({
+      id: item.id,
+      title: item.shortTitle || item.title,
+      size: item.selectedSize,
+      color: item.selectedColor,
+      quantity: item.quantity,
+    }))
+  );
 
   if (cartItems.length === 0) {
     return <EmptyCartAnimation />;
@@ -163,16 +205,20 @@ export default function CartPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-8">
           {/* Cart Items */}
           <div className="lg:col-span-2 space-y-3 sm:space-y-4">
-            {cartItems.map((item) => (
+            {cartItems.map((item, index) => (
               <div
-                key={item.id}
+                key={`${item.id}-${item.selectedSize || "nosize"}-${
+                  item.selectedColor || "nocolor"
+                }-${index}`}
                 className="bg-white rounded-lg shadow-sm border p-4 sm:p-6"
               >
                 <div className="flex items-start space-x-3 sm:space-x-4">
                   {/* Product Image */}
                   <div className="w-20 h-24 sm:w-24 sm:h-32 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
                     <Image
-                      src={item.image || "/products/tee.svg"}
+                      src={
+                        item.images?.[0] || item.image || "/products/tee.svg"
+                      }
                       alt={item.title || "Product image"}
                       width={96}
                       height={128}
@@ -183,11 +229,23 @@ export default function CartPage() {
                   {/* Product Details */}
                   <div className="flex-1 min-w-0">
                     <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-1 sm:mb-2 line-clamp-2">
-                      {item.title}
+                      {item.shortTitle || item.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-gray-600 mb-1 sm:mb-2">
-                      {item.size || "One Size"}
-                    </p>
+                    {item.brand && (
+                      <p className="text-xs text-gray-500 mb-1">
+                        Brand: {item.brand}
+                      </p>
+                    )}
+                    {item.description && (
+                      <p className="text-xs text-gray-600 mb-2 line-clamp-2">
+                        {item.description}
+                      </p>
+                    )}
+                    <div className="text-xs sm:text-sm text-gray-600 mb-1 sm:mb-2 space-y-1">
+                      <p>Size: {item.selectedSize || "One Size"}</p>
+                      {item.selectedColor && <p>Color: {item.selectedColor}</p>}
+                      {item.sku && <p>SKU: {item.sku}</p>}
+                    </div>
                     {item.originalPrice && item.originalPrice > item.price && (
                       <div className="flex items-center space-x-2 mb-2">
                         <span className="text-xs sm:text-sm text-gray-400 line-through">
@@ -213,9 +271,14 @@ export default function CartPage() {
                         <div className="flex items-center border border-gray-300 rounded-md">
                           <button
                             onClick={() =>
-                              handleQuantityChange(item.id, item.quantity - 1)
+                              handleQuantityChange(
+                                item.id,
+                                item.quantity - 1,
+                                item.selectedSize,
+                                item.selectedColor
+                              )
                             }
-                            className="px-1 sm:px-2 py-1 text-gray-600 hover:text-gray-800 hover:bg-gray-100"
+                            className="px-1 sm:px-2 py-1 text-gray-600 hover:text-gray-800 hover:bg-gray-100 cursor-pointer"
                             disabled={item.quantity <= 1}
                           >
                             <svg
@@ -237,9 +300,14 @@ export default function CartPage() {
                           </span>
                           <button
                             onClick={() =>
-                              handleQuantityChange(item.id, item.quantity + 1)
+                              handleQuantityChange(
+                                item.id,
+                                item.quantity + 1,
+                                item.selectedSize,
+                                item.selectedColor
+                              )
                             }
-                            className="px-1 sm:px-2 py-1 text-gray-600 hover:text-gray-800 hover:bg-gray-100"
+                            className="px-1 sm:px-2 py-1 text-gray-600 hover:text-gray-800 hover:bg-gray-100 cursor-pointer"
                           >
                             <svg
                               className="w-3 h-3 sm:w-4 sm:h-4"
@@ -277,8 +345,14 @@ export default function CartPage() {
 
                   {/* Remove Button */}
                   <button
-                    onClick={() => setShowDeleteConfirm(item.id)}
-                    className="text-gray-400 hover:text-red-500 transition-colors p-1 sm:p-2"
+                    onClick={() =>
+                      setShowDeleteConfirm({
+                        id: item.id,
+                        selectedSize: item.selectedSize,
+                        selectedColor: item.selectedColor,
+                      })
+                    }
+                    className="text-gray-400 hover:text-red-500 transition-colors p-1 sm:p-2 cursor-pointer"
                     title="Remove item"
                   >
                     <svg
@@ -364,7 +438,7 @@ export default function CartPage() {
                     </div>
                     <button
                       onClick={handleRemoveCoupon}
-                      className="text-green-600 hover:text-green-800"
+                      className="text-green-600 hover:text-green-800 cursor-pointer"
                     >
                       <svg
                         className="w-3 h-3 sm:w-4 sm:h-4"
@@ -514,7 +588,7 @@ export default function CartPage() {
               </h3>
               <button
                 onClick={() => setShowCouponModal(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 hover:text-gray-600 cursor-pointer"
               >
                 <svg
                   className="w-5 h-5 sm:w-6 sm:h-6"
@@ -600,7 +674,7 @@ export default function CartPage() {
               </h3>
               <button
                 onClick={handleCancelDelete}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 hover:text-gray-600 cursor-pointer"
               >
                 <svg
                   className="w-5 h-5 sm:w-6 sm:h-6"
@@ -626,11 +700,7 @@ export default function CartPage() {
               <Button onClick={handleCancelDelete} variant="outline" fullWidth>
                 Cancel
               </Button>
-              <Button
-                onClick={() => handleConfirmDelete(showDeleteConfirm)}
-                variant="danger"
-                fullWidth
-              >
+              <Button onClick={handleConfirmDelete} variant="danger" fullWidth>
                 Remove
               </Button>
             </div>

@@ -1,5 +1,6 @@
 import { forwardRef, memo, useMemo } from "react";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 
 // Pre-computed styles for better performance
 const CARD_VARIANTS = {
@@ -173,10 +174,11 @@ const ProductCard = memo(
         >
           {/* Product Image */}
           <div className="relative aspect-square overflow-hidden rounded-t-lg bg-gray-100">
-            <img
+            <Image
               src={product.image || product.images?.[0] || "/placeholder.jpg"}
               alt={product.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              fill
+              className="object-cover group-hover:scale-105 transition-transform duration-300"
             />
 
             {/* Discount Badge */}

@@ -91,8 +91,11 @@ export default function WishlistPage() {
                 key={product.id}
                 className="group relative bg-white rounded-lg shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 overflow-hidden border border-gray-200"
                 style={{
+                  animationName: "fadeInUp",
+                  animationDuration: "0.6s",
+                  animationTimingFunction: "ease-out",
+                  animationFillMode: "forwards",
                   animationDelay: `${index * 100}ms`,
-                  animation: "fadeInUp 0.6s ease-out forwards",
                 }}
               >
                 {/* Product Image */}
@@ -212,7 +215,7 @@ export default function WishlistPage() {
 
           {/* Continue Shopping */}
 
-           <div className="text-center mt-8 bg-white/50 backdrop-blur-sm rounded-xl sm:rounded-2xl p-4 sm:p-6 lg:p-8 border border-white/20">
+          <div className="text-center mt-8 bg-white/50 backdrop-blur-sm rounded-xl sm:rounded-2xl p-4 sm:p-6 lg:p-8 border border-white/20">
             <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800 mb-3 sm:mb-4">
               Discover More Amazing Products
             </h3>

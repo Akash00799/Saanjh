@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, memo, useCallback, useMemo } from "react";
+import Image from "next/image";
 
 // Ultra-optimized constants for maximum performance
 const CONSTANTS = {
@@ -382,7 +383,7 @@ const VideoCard = memo(
       <div className={STYLES.card}>
         <div className={STYLES.cardContent}>
           {/* Thumbnail Image */}
-          {!isPlaying && <img {...thumbnailAttributes} />}
+          {!isPlaying && <Image {...thumbnailAttributes} fill className="absolute inset-0 w-full h-full object-cover rounded-xl" alt={thumbnailAttributes.alt} />}
 
           {/* Video Player */}
           {isPlaying && (
